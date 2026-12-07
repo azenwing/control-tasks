@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Grid3x3, Heart, Menu, Palette, Tags, X } from "lucide-react";
+import { Cake, Grid3x3, Heart, Menu, Palette, Tags, X } from "lucide-react";
 import styles from "./SideMenu.module.css";
 
 export function SideMenu() {
@@ -23,6 +23,7 @@ export function SideMenu() {
             <Link to="/objetivos" className={styles.link} onClick={close}><Grid3x3 size={18} /> Meus bingos e objetivos</Link>
             <Link to="/habitos" className={styles.link} onClick={close}><Heart size={18} /> Hábitos</Link>
             <Link to="/categorias" className={styles.link} onClick={close}><Tags size={18} /> Categorias</Link>
+            <Link to="/aniversarios" className={styles.link} onClick={close}><Cake size={18} /> Aniversários e feriados</Link>
             <Link to="/tema" className={styles.link} onClick={close}><Palette size={18} /> Tema</Link>
           </aside>
         </div>

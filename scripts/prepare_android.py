@@ -1,7 +1,7 @@
 """Prepara o projeto Android gerado pelo Capacitor (pasta android/).
 
 - copia o código nativo dos widgets (native/android) por cima de android/
-- registra os 2 widgets no AndroidManifest.xml
+- registra o widget de calendário no AndroidManifest.xml
 - define a versão do app a partir do número da build
 
 Uso: python3 scripts/prepare_android.py NUMERO_DA_BUILD
@@ -21,20 +21,14 @@ shutil.copytree(root / "native" / "android", root / "android", dirs_exist_ok=Tru
 manifest = root / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
 receivers = """
-        <receiver android:name=".TarefasHojeWidget" android:exported="false" android:label="@string/ct_widget_tarefas_name">
+        <receiver android:name=".CalendarioWidget" android:exported="false" android:label="@string/ct_widget_cal_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ct_widget_tarefas_info" />
-        </receiver>
-        <receiver android:name=".CargaDiaWidget" android:exported="false" android:label="@string/ct_widget_carga_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ct_widget_carga_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ct_widget_calendario_info" />
         </receiver>
 """
-if "TarefasHojeWidget" not in text:
+if "CalendarioWidget" not in text:
     text = text.replace("</application>", receivers + "    </application>", 1)
     manifest.write_text(text, encoding="utf-8")
 

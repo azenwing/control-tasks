@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ct_widget_tarefas_name">Tarefas de hoje</string>
-    <string name="ct_widget_tarefas_desc">As metinhas do dia, com horário.</string>
-    <string name="ct_widget_carga_name">Bateria e carga do dia</string>
-    <string name="ct_widget_carga_desc">Sua energia de hoje e quanto do dia já está ocupado.</string>
+    <string name="ct_widget_cal_name">Calendário do mês</string>
+    <string name="ct_widget_cal_desc">Mês com o dia de hoje, compromissos presenciais, feriados e aniversários, e os eventos de hoje.</string>
 </resources>

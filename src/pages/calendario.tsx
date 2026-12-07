@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { CalendarPlus, Check, MapPin, Shuffle, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Repeat as RepeatIcon, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
@@ -15,6 +15,8 @@ import type { Mood, Repeat, Task, TaskKind } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import { dateUtils } from "../helpers/dateUtils";
 import { googleCalendarLink, openExternal } from "../helpers/googleCalendarLink";
+import { holidayOn } from "../helpers/holidays";
+import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import styles from "./calendario.module.css";
 
 const weekdays = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -33,6 +35,9 @@ export default function CalendarioPage() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
   const [selected, setSelected] = useState(dateUtils.today());
+  const [params, setParams] = useSearchParams();
+  const b = useBirthdaysStore();
+  const birthdaysOn = (iso: string) => b.birthdays.filter((x) => x.date === iso.slice(5));
   const [filter, setFilter] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -139,6 +144,26 @@ export default function CalendarioPage() {
     if (linked && g.goals.some((x) => x.id === linked)) setGoalId(linked);
   };
 
+  // Vindo do widget: ?dia=AAAA-MM-DD abre aquele dia; ?novo=1 já abre o formulário de nova tarefa.
+  useEffect(() => {
+    const dia = params.get("dia");
+    const novo = params.get("novo");
+    if (!dia && !novo) return;
+    if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+      setSelected(dia);
+      setYear(Number(dia.slice(0, 4)));
+      setMonth(Number(dia.slice(5, 7)) - 1);
+    }
+    if (novo) {
+      setEditingId(null);
+      setTitle("");
+      setTaskDate(dia ?? dateUtils.today());
+      setAdding(true);
+    }
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
   const startEdit = (x: Task) => {
     setEditingId(x.id);
     setTitle(x.title);
@@ -209,7 +234,11 @@ export default function CalendarioPage() {
                   className={`${styles.day} ${iso === selected ? styles.daySel : ""} ${iso === today ? styles.dayToday : ""}`}
                   onClick={() => setSelected(iso)}
                 >
-                  <span>{Number(iso.slice(8))}</span>
+                  <span>
+                    {birthdaysOn(iso).length > 0 && <span className={styles.hat}>🥳</span>}
+                    {Number(iso.slice(8))}
+                    {holidayOn(iso) && "*"}
+                  </span>
                   <span className={styles.dots}>
                     {cats.map((c) => (
                       <span key={c} className={styles.dot} style={{ background: colorOf(c) }} />
@@ -223,7 +252,13 @@ export default function CalendarioPage() {
 
         <section className={styles.card}>
           <div className={styles.cardHead}>
-            <span className={styles.capital}>{dateUtils.longDate(selected)}</span>
+            <span className={styles.capital}>
+              {dateUtils.longDate(selected)}
+              {holidayOn(selected) && <span className={styles.dayNote}> · * {holidayOn(selected)}</span>}
+              {birthdaysOn(selected).map((x) => (
+                <span key={x.id} className={styles.dayNote}> · 🥳 {x.name}</span>
+              ))}
+            </span>
             <span className={dayHours > DAY_HOURS ? styles.over : styles.count}>{dateUtils.formatHours(dayHours)}</span>
           </div>
           {dayTasks.length === 0 && <p className={styles.hint}>Nada planejado para este dia.</p>}

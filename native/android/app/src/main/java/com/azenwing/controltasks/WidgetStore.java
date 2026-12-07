@@ -11,9 +11,10 @@ import java.util.Date;
 import java.util.Locale;
 import org.json.JSONObject;
 
-/** Guarda os dados dos widgets no aparelho e redesenha os widgets. */
+/** Guarda os dados do widget no aparelho e redesenha o widget. */
 public final class WidgetStore {
     private static final String PREFS = "control_tasks_widgets";
+    static final String EXTRA_ROUTE = "controltasks.route";
 
     private WidgetStore() {}
 
@@ -44,19 +45,19 @@ public final class WidgetStore {
         return !today.equals(date);
     }
 
-    static PendingIntent openApp(Context ctx) {
+    /** Abre o app já na tela indicada (ex.: "/calendario?dia=2026-12-07"). */
+    static PendingIntent openRoute(Context ctx, String route, int requestCode) {
         Intent intent = new Intent(ctx, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra(EXTRA_ROUTE, route);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(
-            ctx, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            ctx, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static void refreshAll(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        TarefasHojeWidget.updateAll(ctx, mgr,
-            mgr.getAppWidgetIds(new ComponentName(ctx, TarefasHojeWidget.class)));
-        CargaDiaWidget.updateAll(ctx, mgr,
-            mgr.getAppWidgetIds(new ComponentName(ctx, CargaDiaWidget.class)));
+        CalendarioWidget.updateAll(ctx, mgr,
+            mgr.getAppWidgetIds(new ComponentName(ctx, CalendarioWidget.class)));
     }
 
     private static SharedPreferences prefs(Context ctx) {

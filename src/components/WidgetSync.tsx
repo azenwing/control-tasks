@@ -1,13 +1,19 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useTasksStore } from "../helpers/useTasksStore";
-import { useBattery } from "../helpers/useBattery";
-import { useWorkHours } from "../helpers/useWorkHours";
+import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
+import { holidaysOf } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
 import { updateIosWidget } from "../helpers/iosWidgetData";
 
-// Mantém os widgets da tela inicial em dia com as tarefas, a bateria e as horas úteis.
+const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> }>("FlootWidgets");
+
+// Mantém o widget de calendário em dia e abre a tela pedida por um toque no widget.
 export function WidgetSync() {
   const { tasks, reflowFloating } = useTasksStore();
+  const { birthdays } = useBirthdaysStore();
+  const navigate = useNavigate();
 
   // Tarefas sem dia que ficaram para trás são reencaixadas ao abrir o app (e a cada hora, se ele ficar aberto).
   useEffect(() => {
@@ -16,58 +22,55 @@ export function WidgetSync() {
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const { battery } = useBattery();
-  const { hours } = useWorkHours();
+
+  // Toque em um dia ou no "+" do widget: o app abre direto no calendário.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const check = () => {
+      Launch.takeRoute()
+        .then((r) => {
+          if (r.route) navigate(r.route);
+        })
+        .catch(() => undefined);
+    };
+    check();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("resume", check);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("resume", check);
+    };
+  }, [navigate]);
 
   useEffect(() => {
     const today = dateUtils.today();
-    const todays = tasks
-      .filter((x) => x.date === today)
-      .sort((a, b) => (a.startTime ?? "99:99").localeCompare(b.startTime ?? "99:99"));
-    const pending = todays.filter((x) => !x.done);
-    const doneCount = todays.length - pending.length;
-    const d = dateUtils.fromISO(today);
-    const dateLabel = d.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, "");
+    const from = dateUtils.addDays(today.slice(0, 8) + "01", -7);
+    const to = dateUtils.addDays(today, 70);
+    const year = Number(today.slice(0, 4));
+
+    const presencialDates = Array.from(
+      new Set(tasks.filter((x) => x.presencial && !x.done && x.date >= from && x.date <= to).map((x) => x.date))
+    );
+    const holidays = [...holidaysOf(year), ...holidaysOf(year + 1)].map((h) => h.date);
+    const events = tasks
+      .filter((x) => x.date === today && !x.done)
+      .sort((a, b) => (a.startTime ?? "99:99").localeCompare(b.startTime ?? "99:99"))
+      .slice(0, 6)
+      .map((x) => ({
+        time: x.startTime ?? "",
+        title: `${x.emoji ? `${x.emoji} ` : ""}${x.title}`,
+        presencial: !!x.presencial,
+      }));
 
     updateIosWidget(
-      "tarefasHoje",
-      {
-        date: today,
-        dateLabel,
-        pending: pending.length,
-        doneCount,
-        progress: todays.length === 0 ? 0 : doneCount / todays.length,
-        next: pending[0] ? `${pending[0].emoji ? `${pending[0].emoji} ` : ""}${pending[0].title}` : "Tudo feito por hoje",
-        tasks: pending.slice(0, 6).map((x) => ({
-          id: x.id,
-          title: `${x.emoji ? `${x.emoji} ` : ""}${x.title}`,
-          meta: x.category,
-          time: x.startTime ?? dateUtils.formatHours(x.durationMin / 60),
-        })),
-      },
-      "tarefasHoje"
+      "calendario",
+      { date: today, presencialDates, holidays, birthdays: birthdays.map((b) => b.date), events },
+      "calendario"
     );
-
-    const capacity = (hours * battery) / 100;
-    const used = pending.reduce((s, x) => s + x.durationMin / 60, 0);
-    const overloaded = used > capacity;
-    updateIosWidget(
-      "cargaDia",
-      {
-        date: today,
-        battery: `${battery}%`,
-        used: dateUtils.formatHours(used),
-        capacity: dateUtils.formatHours(capacity),
-        ratio: capacity === 0 ? 1 : Math.min(1, used / capacity),
-        overloaded,
-        status: overloaded
-          ? `Passou ${dateUtils.formatHours(used - capacity)}: dá pra remanejar`
-          : `Ainda cabe ${dateUtils.formatHours(capacity - used)} hoje`,
-      },
-      "cargaDia"
-    );
-  }, [tasks, battery, hours]);
+  }, [tasks, birthdays]);
 
   return null;
 }
-

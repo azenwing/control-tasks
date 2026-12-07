@@ -1,5 +1,6 @@
 package com.azenwing.controltasks;
 
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -29,6 +30,15 @@ public class WidgetBridgePlugin extends Plugin {
         String key = call.getString("key");
         if (key != null) WidgetStore.remove(getContext(), key);
         call.resolve();
+    }
+
+    /** Devolve (uma vez) a tela que o toque no widget pediu. */
+    @PluginMethod
+    public void takeRoute(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("route", MainActivity.pendingRoute);
+        MainActivity.pendingRoute = null;
+        call.resolve(ret);
     }
 
     @PluginMethod

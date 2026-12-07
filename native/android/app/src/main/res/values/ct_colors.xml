@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ct_bg">#E6E6E6</color>
-    <color name="ct_fg">#000000</color>
-    <color name="ct_muted">#555555</color>
-    <color name="ct_track">#C8C8C8</color>
+    <!-- Widget de calendário: sempre escuro, como no modelo -->
+    <color name="ct_bg">#000000</color>
+    <color name="ct_fg">#FFFFFF</color>
+    <color name="ct_day">#DADADA</color>
+    <color name="ct_sunday">#E8776D</color>
+    <color name="ct_muted">#9A9A9A</color>
     <color name="ct_red">#FF0000</color>
     <color name="ct_lime">#CCFF00</color>
     <color name="ct_orange">#FF5D35</color>

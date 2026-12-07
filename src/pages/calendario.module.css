@@ -303,3 +303,15 @@
   color: var(--accent-foreground);
   font-weight: 700;
 }
+
+.hat {
+  font-size: 0.55rem;
+  margin-right: 1px;
+  vertical-align: super;
+}
+
+.dayNote {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.6
+- Widget novo de calendário do mês (substitui os 2 anteriores): hoje em branco, dias presenciais em verde-limão, * nos feriados, chapeuzinho nos aniversários, eventos do dia e botão + para nova tarefa.
+- Tela de aniversários e feriados; o calendário do app também mostra * e 🥳.
+
+## 0.1.5
+- Duração personalizada (horas e minutos).
+- Tipos de evento: tarefa, reunião, curso/workshop, consulta, evento social, prazo/entrega, viagem, outro.
+- Marcação "exige presença física".
+- Tarefas sem dia definido, encaixadas e remanejadas pelo app.
+- Categoria com objetivo ligado (opcional); nova tarefa herda a categoria filtrada e o objetivo dela.
+- Tela inicial: filtros por categoria ou objetivo; bingos removidos.
+
 ## 0.1.3 (primeiro APK de teste)
 
 - Objetivos de 1, 5 e 10 anos em formato de bingo, com metonas, metas e metinhas.
