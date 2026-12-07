@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { CalendarPlus, Check, MapPin, Shuffle, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Repeat as RepeatIcon, Trash2 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../components/Button";
-import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
-import { EmojiPicker } from "../components/EmojiPicker";
-import { RepeatPicker } from "../components/RepeatPicker";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { useTasksStore } from "../helpers/useTasksStore";
-import { kindOf, taskKinds } from "../helpers/useTasksStore";
-import type { Mood, Repeat, Task, TaskKind } from "../helpers/useTasksStore";
+import { kindOf } from "../helpers/useTasksStore";
+import type { Task } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import { dateUtils } from "../helpers/dateUtils";
 import { googleCalendarLink, openExternal } from "../helpers/googleCalendarLink";
@@ -20,13 +17,7 @@ import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import styles from "./calendario.module.css";
 
 const weekdays = ["D", "S", "T", "Q", "Q", "S", "S"];
-const durations = [15, 30, 60, 90, 120, 180];
 const durationLabel = (m: number) => (m < 60 ? `${m}min` : dateUtils.formatHours(m / 60));
-const moods: { value: Mood; label: string }[] = [
-  { value: null, label: "Neutra" },
-  { value: "quero", label: "Quero muito" },
-  { value: "nao", label: "Sem vontade" },
-];
 export default function CalendarioPage() {
   const t = useTasksStore();
   const { hours: DAY_HOURS } = useWorkHours(t.categories);
@@ -39,25 +30,6 @@ export default function CalendarioPage() {
   const b = useBirthdaysStore();
   const birthdaysOn = (iso: string) => b.birthdays.filter((x) => x.date === iso.slice(5));
   const [filter, setFilter] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [emoji, setEmoji] = useState<string | null>(null);
-  const [repeat, setRepeat] = useState<Repeat | null>(null);
-  const [taskDate, setTaskDate] = useState(dateUtils.today());
-
-  const [title, setTitle] = useState("");
-  const [goalId, setGoalId] = useState<string | null>(null);
-  const [category, setCategory] = useState("Pessoal");
-  const [startTime, setStartTime] = useState("");
-  const [duration, setDuration] = useState(60);
-  const [mood, setMood] = useState<Mood>(null);
-  const [fixed, setFixed] = useState(false);
-  const [kind, setKind] = useState<TaskKind>("tarefa");
-  const [presencial, setPresencial] = useState(false);
-  const [floating, setFloating] = useState(false);
-  const [customDur, setCustomDur] = useState(false);
-  const [newCat, setNewCat] = useState("");
-
   const colorOf = t.colorOf;
   const cells = useMemo(() => dateUtils.monthMatrix(year, month), [year, month]);
   const today = dateUtils.today();
@@ -73,7 +45,6 @@ export default function CalendarioPage() {
     return { id: goal.id, label: `${period ? period.name + " · " : ""}${goal.title}` };
   });
   const goalLabel = (id: string | null) => goalOptions.find((o) => o.id === id)?.label ?? "Sem objetivo";
-  const chosenGoal = goalId ?? goalOptions[0]?.id ?? null;
 
   const shiftMonth = (delta: number) => {
     const d = new Date(year, month + delta, 1);
@@ -81,70 +52,13 @@ export default function CalendarioPage() {
     setMonth(d.getMonth());
   };
 
-  const save = () => {
-    const name = title.trim();
-    if (!name || !chosenGoal) return;
-    const data = {
-      title: name,
-      goalId: chosenGoal,
-      category,
-      date: taskDate || selected,
-      startTime: startTime || null,
-      durationMin: duration,
-      mood,
-      fixed: floating ? false : fixed,
-      emoji,
-      repeat,
-      kind,
-      presencial,
-      floating,
-    };
-    if (editingId) t.updateTask(editingId, data);
-    else t.addTask(data);
-    if (data.date !== selected) setSelected(data.date);
-    setEditingId(null);
-    setEmoji(null);
-    setRepeat(null);
-    setTitle("");
-    setStartTime("");
-    setMood(null);
-    setFixed(false);
-    setKind("tarefa");
-    setPresencial(false);
-    setFloating(false);
-    setCustomDur(false);
-    setAdding(false);
-  };
+  // Nova tarefa e edição abrem a tela cheia /tarefa.
+  const navigate = useNavigate();
+  const startNew = () =>
+    navigate(`/tarefa?dia=${selected}${filter ? `&cat=${encodeURIComponent(filter)}` : ""}`);
+  const startEdit = (x: Task) => navigate(`/tarefa?id=${x.id}`);
 
-  const startNew = () => {
-    setEditingId(null);
-    setTitle("");
-    setEmoji(null);
-    setRepeat(null);
-    setStartTime("");
-    setMood(null);
-    setFixed(false);
-    setKind("tarefa");
-    setPresencial(false);
-    setFloating(false);
-    setCustomDur(false);
-    setTaskDate(selected);
-    // Com uma categoria selecionada no filtro, a tarefa já nasce nela (e no objetivo ligado a ela, se houver).
-    if (filter) {
-      setCategory(filter);
-      const linked = t.categoryGoals[filter];
-      if (linked && g.goals.some((x) => x.id === linked)) setGoalId(linked);
-    }
-    setAdding(true);
-  };
-
-  const pickCategory = (c: string) => {
-    setCategory(c);
-    const linked = t.categoryGoals[c];
-    if (linked && g.goals.some((x) => x.id === linked)) setGoalId(linked);
-  };
-
-  // Vindo do widget: ?dia=AAAA-MM-DD abre aquele dia; ?novo=1 já abre o formulário de nova tarefa.
+  // Vindo do widget: ?dia=AAAA-MM-DD abre aquele dia; ?novo=1 abre a tela de nova tarefa.
   useEffect(() => {
     const dia = params.get("dia");
     const novo = params.get("novo");
@@ -155,33 +69,14 @@ export default function CalendarioPage() {
       setMonth(Number(dia.slice(5, 7)) - 1);
     }
     if (novo) {
-      setEditingId(null);
-      setTitle("");
-      setTaskDate(dia ?? dateUtils.today());
-      setAdding(true);
+      navigate(`/tarefa?dia=${dia ?? dateUtils.today()}`);
+      return;
     }
     setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  const startEdit = (x: Task) => {
-    setEditingId(x.id);
-    setTitle(x.title);
-    setEmoji(x.emoji ?? null);
-    setRepeat(x.repeat ?? null);
-    setGoalId(x.goalId);
-    setCategory(x.category);
-    setStartTime(x.startTime ?? "");
-    setDuration(x.durationMin);
-    setMood(x.mood);
-    setFixed(x.fixed);
-    setKind(x.kind ?? "tarefa");
-    setPresencial(!!x.presencial);
-    setFloating(!!x.floating);
-    setCustomDur(!durations.includes(x.durationMin));
-    setTaskDate(x.date);
-    setAdding(true);
-  };
+
 
   return (
     <>
@@ -273,7 +168,7 @@ export default function CalendarioPage() {
                 >
                   {x.done && <Check size={14} />}
                 </button>
-                <div className={styles.taskText}>
+                <div className={styles.taskText} onClick={() => startEdit(x)} role="button">
                   <span className={x.done ? styles.titleDone : styles.taskTitle}>{x.emoji ? `${x.emoji} ` : ""}{x.title}</span>
                   <span className={styles.badges}>
                     <span className={styles.badge}>{kindOf(x.kind).emoji} {kindOf(x.kind).label}</span>
@@ -315,153 +210,9 @@ export default function CalendarioPage() {
             ))}
           </ul>
 
-          {!adding ? (
-            <Button onClick={startNew}>
-              <Plus size={16} /> Nova tarefa neste dia
-            </Button>
-          ) : (
-            <div className={styles.form}>
-              <p className={styles.label}>{editingId ? "Editando tarefa" : "Nova tarefa"}</p>
-              <div className={styles.inline}>
-                <EmojiPicker value={emoji} onChange={setEmoji} />
-                <Input value={title} placeholder="O que precisa ser feito?" onChange={(e) => setTitle(e.target.value)} />
-              </div>
-
-              <p className={styles.label}>Tipo</p>
-              <div className={styles.row}>
-                {taskKinds.map((k) => (
-                  <button key={k.value} type="button" className={`${styles.pill} ${kind === k.value ? styles.pillActive : ""}`} onClick={() => setKind(k.value)}>
-                    {k.emoji} {k.label}
-                  </button>
-                ))}
-              </div>
-
-              <button type="button" className={`${styles.pill} ${presencial ? styles.pillActive : ""}`} onClick={() => setPresencial((v) => !v)}>
-                <MapPin size={13} /> Exige presença física
-              </button>
-
-              <p className={styles.label}>Quando</p>
-              <div className={styles.row}>
-                <button type="button" className={`${styles.pill} ${!floating ? styles.pillActive : ""}`} onClick={() => setFloating(false)}>
-                  Em um dia definido
-                </button>
-                <button type="button" className={`${styles.pill} ${floating ? styles.pillActive : ""}`} onClick={() => setFloating(true)}>
-                  <Shuffle size={13} /> Sem dia definido
-                </button>
-              </div>
-              {floating ? (
-                <p className={styles.hint}>
-                  O app coloca a tarefa no primeiro dia com espaço e a remaneja sozinho se o dia lotar ou se ela não for feita.
-                </p>
-              ) : (
-                <Input type="date" value={taskDate} onChange={(e) => setTaskDate(e.target.value)} />
-              )}
-
-              <p className={styles.label}>Repetição</p>
-              <RepeatPicker value={repeat} onChange={setRepeat} />
-
-              <p className={styles.label}>Objetivo ao qual ela pertence</p>
-              {goalOptions.length === 0 ? (
-                <p className={styles.hint}>Crie um bingo primeiro, pelo menu lateral, para vincular a tarefa a um objetivo.</p>
-              ) : (
-                <div className={styles.row}>
-                  {goalOptions.map((o) => (
-                    <button key={o.id} type="button" className={`${styles.pill} ${chosenGoal === o.id ? styles.pillActive : ""}`} onClick={() => setGoalId(o.id)}>
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <p className={styles.label}>Categoria</p>
-              <div className={styles.row}>
-                {t.categories.map((c) => (
-                  <button key={c} type="button" className={`${styles.pill} ${category === c ? styles.pillActive : ""}`} onClick={() => pickCategory(c)}>
-                    {c}
-                  </button>
-                ))}
-              </div>
-              <div className={styles.inline}>
-                <Input value={newCat} placeholder="Nova categoria" onChange={(e) => setNewCat(e.target.value)} />
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const n = newCat.trim();
-                    if (!n) return;
-                    t.addCategory(n);
-                    setCategory(n);
-                    setNewCat("");
-                  }}
-                >
-                  Criar
-                </Button>
-              </div>
-
-              <Link to="/categorias" className={styles.manageLink}>Renomear, trocar cores ou excluir categorias</Link>
-
-              {!floating && (
-                <>
-                  <p className={styles.label}>Hora de início (opcional)</p>
-                  <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-                </>
-              )}
-
-              <p className={styles.label}>Duração</p>
-              <div className={styles.row}>
-                {durations.map((m) => (
-                  <button key={m} type="button" className={`${styles.pill} ${!customDur && duration === m ? styles.pillActive : ""}`} onClick={() => { setDuration(m); setCustomDur(false); }}>
-                    {durationLabel(m)}
-                  </button>
-                ))}
-                <button type="button" className={`${styles.pill} ${customDur ? styles.pillActive : ""}`} onClick={() => setCustomDur(true)}>
-                  Personalizar
-                </button>
-              </div>
-              {customDur && (
-                <div className={styles.inline}>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={23}
-                    aria-label="Horas"
-                    value={Math.floor(duration / 60)}
-                    onChange={(e) => setDuration(Math.max(5, Math.min(23, Number(e.target.value) || 0) * 60 + (duration % 60)))}
-                  />
-                  <span className={styles.hint}>h</span>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={59}
-                    step={5}
-                    aria-label="Minutos"
-                    value={duration % 60}
-                    onChange={(e) => setDuration(Math.max(5, Math.floor(duration / 60) * 60 + Math.min(59, Number(e.target.value) || 0)))}
-                  />
-                  <span className={styles.hint}>min</span>
-                </div>
-              )}
-
-              <p className={styles.label}>Vontade</p>
-              <div className={styles.row}>
-                {moods.map((m) => (
-                  <button key={m.label} type="button" className={`${styles.pill} ${mood === m.value ? styles.pillActive : ""}`} onClick={() => setMood(m.value)}>
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-
-              {!floating && (
-                <button type="button" className={`${styles.pill} ${fixed ? styles.pillActive : ""}`} onClick={() => setFixed((v) => !v)}>
-                  Tem prazo ou horário fixo (não remanejar)
-                </button>
-              )}
-
-              <div className={styles.inline}>
-                <Button onClick={save}>{editingId ? "Salvar alterações" : "Salvar tarefa"}</Button>
-                <Button variant="outline" onClick={() => { setAdding(false); setEditingId(null); }}>Cancelar</Button>
-              </div>
-            </div>
-          )}
+          <Button onClick={startNew}>
+            <Plus size={16} /> Nova tarefa neste dia
+          </Button>
         </section>
       </div>
       <BottomNav active="calendario" />

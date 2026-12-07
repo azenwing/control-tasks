@@ -116,7 +116,7 @@ public class CalendarioWidget extends AppWidgetProvider {
         // Cabeçalho: "7 DE DEZ."
         String title = new SimpleDateFormat("d 'de' MMM", PT).format(now.getTime()).toUpperCase(PT);
         v.setTextViewText(R.id.ct_title, title);
-        v.setOnClickPendingIntent(R.id.ct_plus, WidgetStore.openRoute(ctx, "/calendario?novo=1&dia=" + todayIso, 1000));
+        v.setOnClickPendingIntent(R.id.ct_plus, WidgetStore.openRoute(ctx, "/tarefa?dia=" + todayIso, 1000));
         v.setOnClickPendingIntent(R.id.ct_root, WidgetStore.openRoute(ctx, "/", 1001));
 
         Set<String> presencial = set(data, "presencialDates");

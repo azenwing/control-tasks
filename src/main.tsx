@@ -11,6 +11,7 @@ import ObjetivosPage from "./pages/objetivos";
 import TemaPage from "./pages/tema";
 import AniversariosPage from "./pages/aniversarios";
 import HorasUteisPage from "./pages/horas-uteis";
+import TarefaPage from "./pages/tarefa";
 import "./base.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -28,6 +29,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/tema" element={<TemaPage />} />
           <Route path="/aniversarios" element={<AniversariosPage />} />
           <Route path="/horas-uteis" element={<HorasUteisPage />} />
+          <Route path="/tarefa" element={<TarefaPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </div>

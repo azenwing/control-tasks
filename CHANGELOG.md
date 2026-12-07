@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (ainda não publicada)
+- Criar e editar evento abre uma tela cheia própria (no estilo da agenda do celular), com barra Cancelar | Salvar; tocar na tarefa do calendário também abre a edição.
+- O + do widget abre direto a tela de novo evento.
+
 ## 0.1.8
 - Widget redesenhado para ficar igual à referência: grade compacta com 6 semanas reservadas, respiro abaixo dos dias da semana, quadrado de hoje menor, asterisco do feriado sem empurrar o número, botão + azul.
 - Eventos do dia com a barrinha na cor da categoria, horário em negrito e título.
