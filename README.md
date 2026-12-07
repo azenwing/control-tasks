@@ -28,7 +28,11 @@ Para atualizar, baixe o `.apk` da versão nova e instale por cima: os dados cont
 
 ## Como o app é feito
 
-O app é criado no [Floot](https://floot.com) (React + TypeScript, empacotado como app Android com Capacitor). O APK de cada versão é gerado pela build Android do Floot e publicado aqui em Releases.
+O app nasceu no [Floot](https://floot.com), mas este repositório é independente dele: o app funciona sem conta, sem servidor e sem internet.
+
+- `src/`: o app (React + TypeScript + Vite).
+- `native/android/`: o código Android dos 2 widgets e a ponte que leva os dados do app para eles.
+- `.github/workflows/apk.yml`: a cada mudança no código, o GitHub monta o app com o Capacitor, gera o APK e publica uma nova versão em Releases (também dá para rodar à mão em Actions → "Gerar APK" → "Run workflow").
 
 ## Versões
 

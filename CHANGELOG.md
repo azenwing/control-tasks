@@ -1,6 +1,6 @@
 # Changelog
 
-## Próxima versão (0.1.0, primeiro APK de teste)
+## 0.1.3 (primeiro APK de teste)
 
 - Objetivos de 1, 5 e 10 anos em formato de bingo, com metonas, metas e metinhas.
 - Tarefas com categorias, duração, repetição e calendário mensal.
