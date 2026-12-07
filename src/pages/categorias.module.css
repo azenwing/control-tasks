@@ -164,3 +164,16 @@
   border-radius: var(--radius);
   background: var(--muted);
 }
+
+.linkBtn {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}

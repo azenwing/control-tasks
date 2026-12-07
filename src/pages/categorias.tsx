@@ -6,12 +6,20 @@ import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
 import { useTasksStore } from "../helpers/useTasksStore";
+import { useGoalsStore } from "../helpers/useGoalsStore";
 import styles from "./categorias.module.css";
 
 const swatches = ["#ff0000", "#ff5d35", "#ccff00", "#808080", "#000000", "#e6e6e6"];
 
 export default function CategoriasPage() {
   const t = useTasksStore();
+  const g = useGoalsStore();
+  const [linking, setLinking] = useState<string | null>(null);
+  const goalOptions = g.goals.map((goal) => {
+    const period = g.periods.find((p) => p.id === goal.periodId);
+    return { id: goal.id, label: `${goal.emoji ? goal.emoji + " " : ""}${goal.title}${period ? " · " + period.name : ""}` };
+  });
+  const linkedLabel = (c: string) => goalOptions.find((o) => o.id === t.categoryGoals[c])?.label ?? null;
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -105,6 +113,39 @@ export default function CategoriasPage() {
                     />
                   ))}
                 </div>
+                <button type="button" className={styles.linkBtn} onClick={() => setLinking(linking === c ? null : c)}>
+                  {linkedLabel(c) ? `Objetivo ligado: ${linkedLabel(c)}` : "Ligar a um objetivo (opcional)"}
+                </button>
+                {linking === c && (
+                  <div className={styles.confirm}>
+                    <p className={styles.hint}>
+                      Novas tarefas criadas com esta categoria selecionada já vêm ligadas ao objetivo escolhido.
+                    </p>
+                    {goalOptions.length === 0 ? (
+                      <p className={styles.hint}>Crie um bingo com objetivos primeiro, pelo menu lateral.</p>
+                    ) : (
+                      <div className={styles.row}>
+                        <button
+                          type="button"
+                          className={`${styles.pill} ${!t.categoryGoals[c] ? styles.pillActive : ""}`}
+                          onClick={() => { t.setCategoryGoal(c, null); setLinking(null); }}
+                        >
+                          Sem objetivo
+                        </button>
+                        {goalOptions.map((o) => (
+                          <button
+                            key={o.id}
+                            type="button"
+                            className={`${styles.pill} ${t.categoryGoals[c] === o.id ? styles.pillActive : ""}`}
+                            onClick={() => { t.setCategoryGoal(c, o.id); setLinking(null); }}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {deleting === c && (
                   <div className={styles.confirm}>
                     <p className={styles.hint}>

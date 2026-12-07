@@ -29,6 +29,9 @@ function set(n: number) {
   listeners.forEach((l) => l());
 }
 
+// Leitura fora de componentes (ex.: encaixar tarefas sem dia).
+export const workHoursNow = () => hours;
+
 export function useWorkHours() {
   const h = useSyncExternalStore(subscribe, () => hours, () => hours);
   return { hours: h, setHours: set };

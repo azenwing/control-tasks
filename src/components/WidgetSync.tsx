@@ -7,7 +7,15 @@ import { updateIosWidget } from "../helpers/iosWidgetData";
 
 // Mantém os widgets da tela inicial em dia com as tarefas, a bateria e as horas úteis.
 export function WidgetSync() {
-  const { tasks } = useTasksStore();
+  const { tasks, reflowFloating } = useTasksStore();
+
+  // Tarefas sem dia que ficaram para trás são reencaixadas ao abrir o app (e a cada hora, se ele ficar aberto).
+  useEffect(() => {
+    reflowFloating();
+    const id = window.setInterval(reflowFloating, 60 * 60 * 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { battery } = useBattery();
   const { hours } = useWorkHours();
 

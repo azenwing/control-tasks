@@ -1,25 +1,28 @@
+import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { Battery, CalendarDays, Check, Heart, Wand2 } from "lucide-react";
+import { Battery, CalendarDays, Check, Heart, MapPin, Shuffle, Wand2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
-import { HomeBingos } from "../components/HomeBingos";
 import { HomeHabits } from "../components/HomeHabits";
 import { WorkHoursSetting } from "../components/WorkHoursSetting";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { useBattery } from "../helpers/useBattery";
-import { useTasksStore } from "../helpers/useTasksStore";
+import { kindOf, useTasksStore } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import { dateUtils } from "../helpers/dateUtils";
 import styles from "./_index.module.css";
 
 const batteryPresets = [20, 40, 60, 80, 100];
 
+type Filter = { type: "cat" | "goal"; value: string } | null;
+
 export default function HomePage() {
   const { hours: WORK_HOURS } = useWorkHours();
   const { battery, setBattery } = useBattery();
   const t = useTasksStore();
   const g = useGoalsStore();
+  const [filter, setFilter] = useState<Filter>(null);
 
   const today = dateUtils.today();
   const todays = t.tasks
@@ -31,6 +34,13 @@ export default function HomePage() {
   const overloaded = used > capacity;
   const movedCount = Object.keys(t.lastMove).length;
   const goalTitle = (id: string | null) => g.goals.find((x) => x.id === id)?.title ?? "Sem objetivo";
+  const usedGoals = g.goals.filter((goal) => todays.some((x) => x.goalId === goal.id));
+  const usedCats = t.categories.filter((c) => todays.some((x) => x.category === c));
+  const shown = todays.filter((x) =>
+    !filter ? true : filter.type === "cat" ? x.category === filter.value : x.goalId === filter.value
+  );
+  const isOn = (type: "cat" | "goal", value: string) => filter?.type === type && filter.value === value;
+  const toggle = (type: "cat" | "goal", value: string) => setFilter(isOn(type, value) ? null : { type, value });
   const dateLabel = dateUtils.longDate(today);
 
   return (
@@ -106,8 +116,26 @@ export default function HomePage() {
         <section>
           <h2 className={styles.sectionTitle}>Metinhas de hoje</h2>
           {todays.length === 0 && <p className={styles.hint}>Nada planejado para hoje. Adicione tarefas pelo Calendário.</p>}
+          {todays.length > 0 && (
+            <div className={styles.filters}>
+              <button type="button" className={`${styles.filter} ${!filter ? styles.filterOn : ""}`} onClick={() => setFilter(null)}>
+                Todas
+              </button>
+              {usedCats.map((c) => (
+                <button key={`c-${c}`} type="button" className={`${styles.filter} ${isOn("cat", c) ? styles.filterOn : ""}`} onClick={() => toggle("cat", c)}>
+                  <span className={styles.dot} style={{ background: t.colorOf(c) }} /> {c}
+                </button>
+              ))}
+              {usedGoals.map((goal) => (
+                <button key={`g-${goal.id}`} type="button" className={`${styles.filter} ${isOn("goal", goal.id) ? styles.filterOn : ""}`} onClick={() => toggle("goal", goal.id)}>
+                  {goal.emoji ? `${goal.emoji} ` : "🎯 "}{goal.title}
+                </button>
+              ))}
+            </div>
+          )}
+          {todays.length > 0 && shown.length === 0 && <p className={styles.hint}>Nenhuma metinha de hoje com esse filtro.</p>}
           <ul className={styles.list}>
-            {todays.map((x) => (
+            {shown.map((x) => (
               <li key={x.id} className={styles.task}>
                 <div className={styles.taskLeft}>
                   <button
@@ -121,7 +149,9 @@ export default function HomePage() {
                   <div className={styles.taskMain}>
 <span className={x.done ? styles.titleDone : styles.taskTitle}>{x.emoji ? `${x.emoji} ` : ""}{x.title}</span>
                     <span className={styles.taskMeta}>
-                      {x.category} · {goalTitle(x.goalId)}
+                      {kindOf(x.kind).emoji} {x.category} · {goalTitle(x.goalId)}
+                      {x.presencial && <> · <MapPin size={11} /> presencial</>}
+                      {x.floating && <> · <Shuffle size={11} /> sem dia fixo</>}
                     </span>
                   </div>
                 </div>
@@ -137,7 +167,6 @@ export default function HomePage() {
         </section>
 
         <HomeHabits />
-        <HomeBingos />
       </div>
 
       <BottomNav active="hoje" />

@@ -1,8 +1,23 @@
 import { useSyncExternalStore } from "react";
 import { dateUtils } from "./dateUtils";
 
+import { workHoursNow } from "./useWorkHours";
+
 export type Mood = "quero" | "nao" | null;
 export type Repeat = { every: number; unit: "dia" | "semana" | "mes" };
+
+export type TaskKind = "tarefa" | "reuniao" | "curso" | "consulta" | "evento" | "prazo" | "viagem" | "outro";
+export const taskKinds: { value: TaskKind; label: string; emoji: string }[] = [
+  { value: "tarefa", label: "Tarefa", emoji: "✅" },
+  { value: "reuniao", label: "Reunião", emoji: "👥" },
+  { value: "curso", label: "Curso / workshop", emoji: "🎓" },
+  { value: "consulta", label: "Consulta", emoji: "🩺" },
+  { value: "evento", label: "Evento social", emoji: "🎉" },
+  { value: "prazo", label: "Prazo / entrega", emoji: "📌" },
+  { value: "viagem", label: "Viagem", emoji: "✈️" },
+  { value: "outro", label: "Outro", emoji: "•" },
+];
+export const kindOf = (k: TaskKind | undefined | null) => taskKinds.find((x) => x.value === (k ?? "tarefa")) ?? taskKinds[0];
 
 // googleEventId fica pronto para a futura sincronização com o Google Agenda.
 export type Task = {
@@ -20,11 +35,34 @@ export type Task = {
   emoji?: string | null;
   repeat?: Repeat | null; // repete de forma contínua: ao concluir, cria a próxima
   nextId?: string | null; // próxima ocorrência já gerada
+  kind?: TaskKind; // tipo do evento (padrão: tarefa)
+  presencial?: boolean; // exige presença física
+  floating?: boolean; // sem dia definido: o app escolhe e remaneja o dia sozinho
 };
 
 export type NewTask = Omit<Task, "id" | "done" | "googleEventId" | "nextId">;
 
-type State = { categories: string[]; colors: Record<string, string>; tasks: Task[]; lastMove: Record<string, string> };
+type State = {
+  categories: string[];
+  colors: Record<string, string>;
+  categoryGoals: Record<string, string>; // categoria -> objetivo vinculado (opcional)
+  tasks: Task[];
+  lastMove: Record<string, string>;
+};
+
+// Primeiro dia, a partir de `from`, em que a tarefa cabe nas horas úteis.
+function findSlot(tasks: Task[], from: string, hours: number, ignoreId?: string): string {
+  const dayHours = workHoursNow();
+  let d = from;
+  for (let guard = 0; guard < 120; guard++) {
+    const used = tasks
+      .filter((x) => x.date === d && !x.done && x.id !== ignoreId)
+      .reduce((a, x) => a + x.durationMin / 60, 0);
+    if (used + hours <= dayHours || hours > dayHours) return d;
+    d = dateUtils.addDays(d, 1);
+  }
+  return from;
+}
 
 const defaultColors = ["#ff0000", "#ff5d35", "#ccff00", "#808080", "#000000"];
 
@@ -40,6 +78,7 @@ function seed(): State {
   return {
     categories: ["Pessoal", "Trabalho 1", "Trabalho 2"],
     colors: {},
+    categoryGoals: {},
     lastMove: {},
     tasks: [
       mk("Entregar relatório do cliente", "Trabalho 1", t, 180, true, null, "09:00"),
@@ -57,7 +96,7 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as State;
-      return { ...parsed, colors: parsed.colors ?? {} };
+      return { ...parsed, colors: parsed.colors ?? {}, categoryGoals: parsed.categoryGoals ?? {} };
     }
   } catch {
     // armazenamento vazio ou indisponível
@@ -65,7 +104,8 @@ function load(): State {
   return seed();
 }
 
-let state: State = typeof window === "undefined" ? { categories: [], colors: {}, tasks: [], lastMove: {} } : load();
+let state: State =
+  typeof window === "undefined" ? { categories: [], colors: {}, categoryGoals: {}, tasks: [], lastMove: {} } : load();
 const listeners = new Set<() => void>();
 
 function commit(next: State) {
@@ -85,12 +125,41 @@ const subscribe = (l: () => void) => {
 const getState = () => state;
 
 const actions = {
-  addTask: (t: NewTask) =>
-    commit({ ...state, tasks: [...state.tasks, { ...t, id: uid(), done: false, googleEventId: null }] }),
+  addTask: (t: NewTask) => {
+    // Sem dia definido: entra no primeiro dia com espaço a partir de hoje.
+    const date = t.floating ? findSlot(state.tasks, dateUtils.today(), t.durationMin / 60) : t.date;
+    const startTime = t.floating ? null : t.startTime;
+    commit({ ...state, tasks: [...state.tasks, { ...t, date, startTime, id: uid(), done: false, googleEventId: null }] });
+  },
+  // Tarefas sem dia que ficaram para trás sem serem feitas voltam a ser encaixadas a partir de hoje.
+  reflowFloating: () => {
+    const today = dateUtils.today();
+    const late = state.tasks.filter((x) => x.floating && !x.done && x.date < today);
+    if (late.length === 0) return;
+    let tasks = state.tasks;
+    for (const x of late) {
+      const d = findSlot(tasks, today, x.durationMin / 60, x.id);
+      tasks = tasks.map((y) => (y.id === x.id ? { ...y, date: d } : y));
+    }
+    commit({ ...state, tasks });
+  },
+  setCategoryGoal: (cat: string, goalId: string | null) => {
+    const categoryGoals = { ...state.categoryGoals };
+    if (goalId) categoryGoals[cat] = goalId;
+    else delete categoryGoals[cat];
+    commit({ ...state, categoryGoals });
+  },
   addTasks: (list: NewTask[]) =>
     commit({ ...state, tasks: [...state.tasks, ...list.map((t) => ({ ...t, id: uid(), done: false, googleEventId: null }))] }),
-  updateTask: (id: string, patch: Partial<NewTask>) =>
-    commit({ ...state, tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) }),
+  updateTask: (id: string, patch: Partial<NewTask>) => {
+    const cur = state.tasks.find((t) => t.id === id);
+    const next = { ...patch };
+    if (cur && patch.floating && !cur.floating) {
+      next.date = findSlot(state.tasks, dateUtils.today(), (patch.durationMin ?? cur.durationMin) / 60, id);
+      next.startTime = null;
+    }
+    commit({ ...state, tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...next } : t)) });
+  },
   toggleTask: (id: string) => {
     const t = state.tasks.find((x) => x.id === id);
     if (!t) return;
@@ -143,10 +212,16 @@ const actions = {
       colors[n] = colors[from];
       delete colors[from];
     }
+    const categoryGoals = { ...state.categoryGoals };
+    if (categoryGoals[from]) {
+      categoryGoals[n] = categoryGoals[from];
+      delete categoryGoals[from];
+    }
     commit({
       ...state,
       categories: state.categories.map((c) => (c === from ? n : c)),
       colors,
+      categoryGoals,
       tasks: state.tasks.map((t) => (t.category === from ? { ...t, category: n } : t)),
     });
   },
@@ -155,10 +230,13 @@ const actions = {
     if (state.categories.length <= 1 || name === moveTo || !state.categories.includes(moveTo)) return;
     const colors = { ...state.colors };
     delete colors[name];
+    const categoryGoals = { ...state.categoryGoals };
+    delete categoryGoals[name];
     commit({
       ...state,
       categories: state.categories.filter((c) => c !== name),
       colors,
+      categoryGoals,
       tasks: state.tasks.map((t) => (t.category === name ? { ...t, category: moveTo } : t)),
     });
   },
@@ -166,7 +244,8 @@ const actions = {
   rearrangeDay: (date: string, capacityHours: number, fullDayHours: number) => {
     const day = state.tasks.filter((t) => t.date === date && !t.done);
     const fixed = day.filter((t) => t.fixed);
-    const flex = day.filter((t) => !t.fixed);
+    const flex = day.filter((t) => !t.fixed && !t.floating);
+    const floating = day.filter((t) => !t.fixed && t.floating); // sem dia definido: são as primeiras a sair
     const wanted = flex.filter((t) => t.mood === "quero");
     const unwanted = flex.filter((t) => t.mood === "nao");
     const neutral = flex.filter((t) => t.mood === null);
@@ -177,7 +256,7 @@ const actions = {
     }
     let total = 0;
     const move: Task[] = [];
-    for (const t of [...fixed, ...neutral, ...inter]) {
+    for (const t of [...fixed, ...neutral, ...inter, ...floating]) {
       const h = t.durationMin / 60;
       if (t.fixed || total + h <= capacityHours) total += h;
       else move.push(t);

@@ -279,3 +279,27 @@
   gap: var(--spacing-2);
   align-items: center;
 }
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--muted-foreground);
+}
+
+.badgePresence {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
