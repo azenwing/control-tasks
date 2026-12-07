@@ -1,0 +1,120 @@
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--spacing-6) var(--spacing-4) 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  font-family: var(--font-family-base);
+  color: var(--foreground);
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.cardHead {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionOn {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+
+.icon {
+  display: flex;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.text small {
+  color: var(--muted-foreground);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--spacing-2);
+}
+
+.swatchItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.swatchName {
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.swatchHex {
+  font-size: 0.6rem;
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,66 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.head {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+
+.tpl,
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  border-radius: var(--radius);
+  padding: var(--spacing-2) var(--spacing-3);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.big {
+  font-size: 1.6rem;
+}
+
+.txt {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.check {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkOn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-2);
+}

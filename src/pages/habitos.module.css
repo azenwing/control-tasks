@@ -1,0 +1,257 @@
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--spacing-6) var(--spacing-4) 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  font-family: var(--font-family-base);
+  color: var(--foreground);
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 2.4rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.skinCta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skinCta span {
+  display: flex;
+  flex-direction: column;
+}
+
+.skinCta small {
+  opacity: 0.8;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.iconText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.count {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-full);
+  padding: 2px var(--spacing-3);
+  font-size: 0.8rem;
+}
+
+.bar {
+  height: 0.8rem;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-full);
+  transition: width var(--animation-duration-slow) ease;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.itemTitle {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.titleDone {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+.meta {
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.check {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--accent-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.checkDone {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.iconBtn {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: var(--spacing-1);
+}
+
+.monthHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.monthTitle {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.week,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.day {
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.dayToday {
+  border-color: var(--primary);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  border-radius: var(--radius-full);
+  padding: var(--spacing-1) var(--spacing-3);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pillActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.inline {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+}

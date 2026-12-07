@@ -1,0 +1,8 @@
+{
+  "appId": "com.azenwing.controltasks",
+  "appName": "Control Tasks",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}

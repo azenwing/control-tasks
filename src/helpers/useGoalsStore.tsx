@@ -1,0 +1,160 @@
+import { useSyncExternalStore } from "react";
+
+export type Level = "metona" | "meta" | "metinha";
+export type PeriodKind = "ano" | "5anos" | "10anos";
+// Lado da grade. Só grades ímpares têm casa central: 3x3 (8 objetivos), 5x5 (24) ou 7x7 (48). O centro é sempre a "Vida pessoal".
+export type BingoSize = 3 | 5 | 7;
+
+export type Period = { id: string; name: string; kind: PeriodKind; bingoSize: BingoSize };
+export type Goal = { id: string; periodId: string; title: string; kind: "normal" | "vida"; emoji?: string | null };
+// dueDate, durationMin, googleEventId ficam prontos para a futura integração com o Google Agenda.
+export type Item = {
+  id: string;
+  goalId: string;
+  parentId: string | null;
+  level: Level;
+  title: string;
+  done: boolean;
+  dueDate: string | null;
+  durationMin: number | null;
+  googleEventId: string | null;
+};
+
+type State = { periods: Period[]; goals: Goal[]; items: Item[]; activePeriodId: string | null };
+
+const KEY = "control-tasks:goals:v2";
+const OLD_KEY = "control-tasks:goals:v1";
+
+const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+function seed(): State {
+  const p = "p-2027";
+  const g1 = "g-emagrecer";
+  const g2 = "g-faturamento";
+  const mk = (
+    id: string, goalId: string, parentId: string | null, level: Level, title: string, done = false
+  ): Item => ({ id, goalId, parentId, level, title, done, dueDate: null, durationMin: null, googleEventId: null });
+  return {
+    activePeriodId: p,
+    periods: [{ id: p, name: "2027", kind: "ano", bingoSize: 5 }],
+    goals: [
+      { id: g1, periodId: p, title: "Emagrecer 10 kg de gordura", kind: "normal" },
+      { id: g2, periodId: p, title: "Aumentar o faturamento do ano", kind: "normal" },
+      { id: "g-vida", periodId: p, title: "Vida pessoal", kind: "vida" },
+    ],
+    items: [
+      mk("i1", g1, null, "metona", "Perder 1 kg de gordura no mês"),
+      mk("i2", g1, "i1", "meta", "Treinar 4 vezes na semana"),
+      mk("i3", g1, "i2", "metinha", "Treino de 40 minutos", true),
+      mk("i4", g2, null, "metona", "Fechar 3 novos clientes no mês"),
+      mk("i5", g2, "i4", "meta", "Enviar 10 propostas na semana"),
+      mk("i6", "g-vida", null, "metinha", "Marcar consulta de rotina"),
+    ],
+  };
+}
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw) as State;
+    const old = localStorage.getItem(OLD_KEY);
+    if (old) {
+      const parsed = JSON.parse(old) as State;
+      return {
+        ...parsed,
+        periods: parsed.periods.map((p) => ({ ...p, bingoSize: (Number(p.bingoSize) === 9 ? 3 : 5) as BingoSize })),
+      };
+    }
+  } catch {
+    // armazenamento vazio ou indisponível: começa do zero
+  }
+  return seed();
+}
+
+let state: State = typeof window === "undefined" ? { periods: [], goals: [], items: [], activePeriodId: null } : load();
+const listeners = new Set<() => void>();
+
+function commit(next: State) {
+  state = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // sem espaço ou bloqueado: segue só em memória
+  }
+  listeners.forEach((l) => l());
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const getState = () => state;
+
+const nextLevel: Record<Level, Level | null> = { metona: "meta", meta: "metinha", metinha: null };
+
+function descendants(items: Item[], id: string): string[] {
+  const kids = items.filter((i) => i.parentId === id).map((i) => i.id);
+  return [id, ...kids.flatMap((k) => descendants(items, k))];
+}
+
+const actions = {
+  setActivePeriod: (id: string) => commit({ ...state, activePeriodId: id }),
+  addPeriod: (name: string, kind: PeriodKind, bingoSize: BingoSize) => {
+    const id = uid();
+    commit({
+      ...state,
+      activePeriodId: id,
+      periods: [...state.periods, { id, name, kind, bingoSize }],
+      goals: [...state.goals, { id: uid(), periodId: id, title: "Vida pessoal", kind: "vida" }],
+    });
+  },
+  setBingoSize: (periodId: string, bingoSize: BingoSize) =>
+    commit({ ...state, periods: state.periods.map((p) => (p.id === periodId ? { ...p, bingoSize } : p)) }),
+  removePeriod: (periodId: string) => {
+    const goalIds = state.goals.filter((g) => g.periodId === periodId).map((g) => g.id);
+    const periods = state.periods.filter((p) => p.id !== periodId);
+    commit({
+      periods,
+      goals: state.goals.filter((g) => g.periodId !== periodId),
+      items: state.items.filter((i) => !goalIds.includes(i.goalId)),
+      activePeriodId: periods[0]?.id ?? null,
+    });
+  },
+  addGoal: (periodId: string, title: string, emoji?: string | null): string => {
+    const id = uid();
+    commit({ ...state, goals: [...state.goals, { id, periodId, title, kind: "normal", emoji: emoji || null }] });
+    return id;
+  },
+  updateGoal: (id: string, patch: { title?: string; emoji?: string | null }) =>
+    commit({ ...state, goals: state.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) }),
+  updateItem: (id: string, title: string) =>
+    commit({ ...state, items: state.items.map((i) => (i.id === id ? { ...i, title } : i)) }),
+  removeGoal: (goalId: string) =>
+    commit({
+      ...state,
+      goals: state.goals.filter((g) => g.id !== goalId),
+      items: state.items.filter((i) => i.goalId !== goalId),
+    }),
+  addItem: (goalId: string, parentId: string | null, parentLevel: Level | null, title: string) => {
+    const level: Level | null = parentLevel === null ? (state.goals.find((g) => g.id === goalId)?.kind === "vida" ? "metinha" : "metona") : nextLevel[parentLevel];
+    if (!level) return;
+    commit({
+      ...state,
+      items: [
+        ...state.items,
+        { id: uid(), goalId, parentId, level, title, done: false, dueDate: null, durationMin: null, googleEventId: null },
+      ],
+    });
+  },
+  toggleItem: (id: string) =>
+    commit({ ...state, items: state.items.map((i) => (i.id === id ? { ...i, done: !i.done } : i)) }),
+  removeItem: (id: string) => {
+    const gone = descendants(state.items, id);
+    commit({ ...state, items: state.items.filter((i) => !gone.includes(i.id)) });
+  },
+};
+
+export function useGoalsStore() {
+  const s = useSyncExternalStore(subscribe, getState, getState);
+  return { ...s, ...actions };
+}

@@ -1,0 +1,102 @@
+.card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  text-decoration: none;
+  font-family: var(--font-family-base);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-family-display);
+  font-weight: 700;
+}
+
+.count {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-full);
+  padding: 2px var(--spacing-3);
+  font-size: 0.8rem;
+}
+
+.grid {
+  display: grid;
+}
+
+.cell,
+.center {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px;
+  overflow: hidden;
+  line-height: 1.1;
+  font-weight: 700;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.done {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.emoji {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.clamp2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty {
+  background: transparent;
+  border: 2px dashed var(--border);
+}
+
+.center {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  gap: 1px;
+}
+
+.center strong {
+  font-size: 1.25em;
+  font-weight: 800;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.cta {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}

@@ -1,0 +1,63 @@
+.wrap {
+  position: relative;
+  flex: none;
+}
+
+.trigger {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.panel {
+  margin-top: var(--spacing-2);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  width: min(20rem, 80vw);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+
+.emoji {
+  border: 2px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 1.25rem;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.sel {
+  border-color: var(--primary);
+}
+
+.custom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.clear {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: left;
+}
