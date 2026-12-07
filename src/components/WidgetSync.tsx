@@ -6,12 +6,14 @@ import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidaysOf } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
 import { updateIosWidget } from "../helpers/iosWidgetData";
+import { useWidgetTheme } from "../helpers/widgetTheme";
 
 const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> }>("FlootWidgets");
 
 // Mantém o widget de calendário em dia e abre a tela pedida por um toque no widget.
 export function WidgetSync() {
-  const { tasks, reflowFloating } = useTasksStore();
+  const { tasks, reflowFloating, colorOf } = useTasksStore();
+  const { widgetTheme } = useWidgetTheme();
   const { birthdays } = useBirthdaysStore();
   const navigate = useNavigate();
 
@@ -61,16 +63,18 @@ export function WidgetSync() {
       .slice(0, 6)
       .map((x) => ({
         time: x.startTime ?? "",
-        title: `${x.emoji ? `${x.emoji} ` : ""}${x.title}`,
+        title: x.title,
+        color: colorOf(x.category),
         presencial: !!x.presencial,
       }));
 
     updateIosWidget(
       "calendario",
-      { date: today, presencialDates, holidays, birthdays: birthdays.map((b) => b.date), events },
+      { date: today, theme: widgetTheme, presencialDates, holidays, birthdays: birthdays.map((b) => b.date), events },
       "calendario"
     );
-  }, [tasks, birthdays]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, birthdays, widgetTheme]);
 
   return null;
 }

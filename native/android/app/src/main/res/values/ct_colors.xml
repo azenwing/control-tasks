@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Widget de calendário: sempre escuro, como no modelo -->
-    <color name="ct_bg">#000000</color>
+    <!-- Cores iniciais do widget (modo escuro); o modo claro é aplicado no código -->
     <color name="ct_fg">#FFFFFF</color>
-    <color name="ct_day">#DADADA</color>
+    <color name="ct_day">#E3E3E3</color>
     <color name="ct_sunday">#E8776D</color>
     <color name="ct_muted">#9A9A9A</color>
-    <color name="ct_red">#FF0000</color>
     <color name="ct_lime">#CCFF00</color>
-    <color name="ct_orange">#FF5D35</color>
 </resources>

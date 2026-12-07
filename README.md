@@ -24,6 +24,7 @@ Para atualizar, baixe o `.apk` da versão nova e instale por cima: os dados cont
   - Hoje fica marcado em branco; dias com compromisso que **exige presença física** ficam em verde-limão.
   - Feriados nacionais têm um asterisco (*) e aniversários têm um chapeuzinho em cima do número.
   - Tocar em um dia abre o calendário do app naquele dia.
+  - Tema do widget (escuro, claro ou igual ao celular) em **Tema**, no menu lateral.
 
   Para adicionar: toque e segure na tela inicial, **Widgets**, procure **Control Tasks**.
 - **Aniversários e feriados**: cadastre os aniversários no menu lateral; os feriados nacionais (mais Carnaval e Corpus Christi) são calculados sozinhos.

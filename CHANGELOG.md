@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8
+- Widget redesenhado para ficar igual à referência: grade compacta com 6 semanas reservadas, respiro abaixo dos dias da semana, quadrado de hoje menor, asterisco do feriado sem empurrar o número, botão + azul.
+- Eventos do dia com a barrinha na cor da categoria, horário em negrito e título.
+- Tema do widget escolhido em Tema: escuro, claro ou igual ao celular.
+
 ## 0.1.7
 - Bateria: porcentagem sozinha em cima e botões embaixo (não passam mais da tela).
 - Horas úteis por categoria da agenda (menu lateral → Horas úteis por categoria); a carga do dia mostra cada categoria.
