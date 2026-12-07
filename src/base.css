@@ -118,3 +118,33 @@
 
   --chart-color-5: #a6a6a6;
 }
+
+/* Estrutura da tela: o conteúdo rola e o menu inferior fica parado embaixo. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
+}
+
+.ct-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-shell > :first-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--spacing-6) !important;
+}

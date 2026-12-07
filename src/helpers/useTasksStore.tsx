@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { dateUtils } from "./dateUtils";
 
-import { workHoursNow } from "./useWorkHours";
+import { hoursFor, removeCategoryHours, renameCategoryHours } from "./useWorkHours";
 
 export type Mood = "quero" | "nao" | null;
 export type Repeat = { every: number; unit: "dia" | "semana" | "mes" };
@@ -50,13 +50,13 @@ type State = {
   lastMove: Record<string, string>;
 };
 
-// Primeiro dia, a partir de `from`, em que a tarefa cabe nas horas úteis.
-function findSlot(tasks: Task[], from: string, hours: number, ignoreId?: string): string {
-  const dayHours = workHoursNow();
+// Primeiro dia, a partir de `from`, em que a tarefa cabe nas horas úteis da categoria dela.
+function findSlot(tasks: Task[], from: string, hours: number, category: string, ignoreId?: string): string {
+  const dayHours = hoursFor(category, state.categories);
   let d = from;
   for (let guard = 0; guard < 120; guard++) {
     const used = tasks
-      .filter((x) => x.date === d && !x.done && x.id !== ignoreId)
+      .filter((x) => x.date === d && !x.done && x.id !== ignoreId && x.category === category)
       .reduce((a, x) => a + x.durationMin / 60, 0);
     if (used + hours <= dayHours || hours > dayHours) return d;
     d = dateUtils.addDays(d, 1);
@@ -127,7 +127,7 @@ const getState = () => state;
 const actions = {
   addTask: (t: NewTask) => {
     // Sem dia definido: entra no primeiro dia com espaço a partir de hoje.
-    const date = t.floating ? findSlot(state.tasks, dateUtils.today(), t.durationMin / 60) : t.date;
+    const date = t.floating ? findSlot(state.tasks, dateUtils.today(), t.durationMin / 60, t.category) : t.date;
     const startTime = t.floating ? null : t.startTime;
     commit({ ...state, tasks: [...state.tasks, { ...t, date, startTime, id: uid(), done: false, googleEventId: null }] });
   },
@@ -138,7 +138,7 @@ const actions = {
     if (late.length === 0) return;
     let tasks = state.tasks;
     for (const x of late) {
-      const d = findSlot(tasks, today, x.durationMin / 60, x.id);
+      const d = findSlot(tasks, today, x.durationMin / 60, x.category, x.id);
       tasks = tasks.map((y) => (y.id === x.id ? { ...y, date: d } : y));
     }
     commit({ ...state, tasks });
@@ -155,7 +155,7 @@ const actions = {
     const cur = state.tasks.find((t) => t.id === id);
     const next = { ...patch };
     if (cur && patch.floating && !cur.floating) {
-      next.date = findSlot(state.tasks, dateUtils.today(), (patch.durationMin ?? cur.durationMin) / 60, id);
+      next.date = findSlot(state.tasks, dateUtils.today(), (patch.durationMin ?? cur.durationMin) / 60, patch.category ?? cur.category, id);
       next.startTime = null;
     }
     commit({ ...state, tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...next } : t)) });
@@ -212,6 +212,7 @@ const actions = {
       colors[n] = colors[from];
       delete colors[from];
     }
+    renameCategoryHours(from, n);
     const categoryGoals = { ...state.categoryGoals };
     if (categoryGoals[from]) {
       categoryGoals[n] = categoryGoals[from];
@@ -230,6 +231,7 @@ const actions = {
     if (state.categories.length <= 1 || name === moveTo || !state.categories.includes(moveTo)) return;
     const colors = { ...state.colors };
     delete colors[name];
+    removeCategoryHours(name);
     const categoryGoals = { ...state.categoryGoals };
     delete categoryGoals[name];
     commit({

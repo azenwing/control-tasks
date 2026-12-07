@@ -28,8 +28,8 @@ const moods: { value: Mood; label: string }[] = [
   { value: "nao", label: "Sem vontade" },
 ];
 export default function CalendarioPage() {
-  const { hours: DAY_HOURS } = useWorkHours();
   const t = useTasksStore();
+  const { hours: DAY_HOURS } = useWorkHours(t.categories);
   const g = useGoalsStore();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());

@@ -78,10 +78,13 @@
 
 .presets {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-2);
 }
 
 .preset {
+  flex: 1 1 0;
+  min-width: 3rem;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--foreground);
@@ -332,4 +335,38 @@
   height: 8px;
   border-radius: 50%;
   display: inline-block;
+}
+
+.textLink {
+  align-self: flex-start;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.catLoad {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catLoadRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.8rem;
+}
+
+.catLoadName {
+  flex: 1;
+  min-width: 0;
+}
+
+.catLoadVal {
+  color: var(--muted-foreground);
+  font-weight: 600;
 }

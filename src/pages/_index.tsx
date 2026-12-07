@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
+import { Link } from "react-router-dom";
 import { Battery, CalendarDays, Check, Heart, MapPin, Shuffle, Wand2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
 import { HomeHabits } from "../components/HomeHabits";
-import { WorkHoursSetting } from "../components/WorkHoursSetting";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { useBattery } from "../helpers/useBattery";
 import { kindOf, useTasksStore } from "../helpers/useTasksStore";
@@ -18,9 +18,10 @@ const batteryPresets = [20, 40, 60, 80, 100];
 type Filter = { type: "cat" | "goal"; value: string } | null;
 
 export default function HomePage() {
-  const { hours: WORK_HOURS } = useWorkHours();
   const { battery, setBattery } = useBattery();
   const t = useTasksStore();
+  const wh = useWorkHours(t.categories);
+  const WORK_HOURS = wh.hours;
   const g = useGoalsStore();
   const [filter, setFilter] = useState<Filter>(null);
 
@@ -33,6 +34,14 @@ export default function HomePage() {
   const pct = capacity === 0 ? 100 : Math.min(100, Math.round((used / capacity) * 100));
   const overloaded = used > capacity;
   const movedCount = Object.keys(t.lastMove).length;
+  // Carga por categoria: horas da categoria x bateria do dia.
+  const perCategory = t.categories
+    .map((c) => {
+      const usedC = todays.filter((x) => !x.done && x.category === c).reduce((sum, x) => sum + x.durationMin / 60, 0);
+      const capC = (wh.hoursFor(c) * battery) / 100;
+      return { c, usedC, capC };
+    })
+    .filter((r) => r.usedC > 0 || r.capC > 0);
   const goalTitle = (id: string | null) => g.goals.find((x) => x.id === id)?.title ?? "Sem objetivo";
   const usedGoals = g.goals.filter((goal) => todays.some((x) => x.goalId === goal.id));
   const usedCats = t.categories.filter((c) => todays.some((x) => x.category === c));
@@ -63,9 +72,8 @@ export default function HomePage() {
             <Battery size={18} />
             <span>Minha bateria hoje</span>
           </div>
-          <div className={styles.batteryRow}>
-            <span className={styles.bigNumber}>{battery}%</span>
-            <div className={styles.presets}>
+          <span className={styles.bigNumber}>{battery}%</span>
+          <div className={styles.presets}>
               {batteryPresets.map((p) => (
                 <button
                   key={p}
@@ -73,15 +81,14 @@ export default function HomePage() {
                   className={`${styles.preset} ${battery === p ? styles.presetActive : ""}`}
                   onClick={() => setBattery(p)}
                 >
-                  {p}
+                  {p}%
                 </button>
               ))}
-            </div>
           </div>
           <p className={styles.hint}>
-            Com {battery}% de energia, hoje cabem cerca de {dateUtils.formatHours(capacity)} de {WORK_HOURS}h úteis.
+            Com {battery}% de energia, hoje cabem cerca de {dateUtils.formatHours(capacity)} de {dateUtils.formatHours(WORK_HOURS)} úteis.
           </p>
-          <WorkHoursSetting />
+          <Link to="/horas-uteis" className={styles.textLink}>Ajustar horas úteis por categoria</Link>
         </section>
 
         <section className={styles.card}>
@@ -96,6 +103,17 @@ export default function HomePage() {
           <div className={styles.bar}>
             <div className={`${styles.barFill} ${overloaded ? styles.barOver : ""}`} style={{ width: `${pct}%` }} />
           </div>
+          <ul className={styles.catLoad}>
+            {perCategory.map((r) => (
+              <li key={r.c} className={styles.catLoadRow}>
+                <span className={styles.dot} style={{ background: t.colorOf(r.c) }} />
+                <span className={styles.catLoadName}>{r.c}</span>
+                <span className={r.usedC > r.capC ? styles.loadOver : styles.catLoadVal}>
+                  {dateUtils.formatHours(r.usedC)} de {dateUtils.formatHours(r.capC)}
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className={styles.actions}>
             <Button onClick={() => t.rearrangeDay(today, capacity, WORK_HOURS)} disabled={!overloaded}>
               <Wand2 size={16} /> Remanejar para outros dias

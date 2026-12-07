@@ -1,8 +1,8 @@
+/* Fica no fim da coluna do app (ver .ct-shell em base.css): não se mexe quando a página rola. */
 .nav {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   justify-content: space-around;
   padding: var(--spacing-2) var(--spacing-2) calc(var(--spacing-2) + env(safe-area-inset-bottom, 0px));

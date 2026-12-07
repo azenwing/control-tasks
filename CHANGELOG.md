@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+- Bateria: porcentagem sozinha em cima e botões embaixo (não passam mais da tela).
+- Horas úteis por categoria da agenda (menu lateral → Horas úteis por categoria); a carga do dia mostra cada categoria.
+- Menu inferior fixo: só o conteúdo rola.
+
 ## 0.1.6
 - Widget novo de calendário do mês (substitui os 2 anteriores): hoje em branco, dias presenciais em verde-limão, * nos feriados, chapeuzinho nos aniversários, eventos do dia e botão + para nova tarefa.
 - Tela de aniversários e feriados; o calendário do app também mostra * e 🥳.
