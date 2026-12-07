@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ct_bg">#000000</color>
+    <color name="ct_fg">#E6E6E6</color>
+    <color name="ct_muted">#9A9A9A</color>
+    <color name="ct_track">#333333</color>
+</resources>
