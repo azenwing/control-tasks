@@ -58,6 +58,7 @@ public final class WidgetStore {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
         CalendarioWidget.updateAll(ctx, mgr,
             mgr.getAppWidgetIds(new ComponentName(ctx, CalendarioWidget.class)));
+        MesWidget.updateAll(ctx, mgr, mgr.getAppWidgetIds(new ComponentName(ctx, MesWidget.class)));
     }
 
     private static SharedPreferences prefs(Context ctx) {

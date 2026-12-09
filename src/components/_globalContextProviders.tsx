@@ -8,6 +8,7 @@ import { ScrollToHashElement } from "./ScrollToHashElement";
 import { WidgetSync } from "./WidgetSync";
 import { ConfirmHost } from "./ConfirmDialog";
 import { Onboarding } from "./Onboarding";
+import { DailyCheck } from "./DailyCheck";
 import { BackButtonBridge } from "../helpers/backButton";
 
 const queryClient = new QueryClient({
@@ -38,6 +39,7 @@ export const GlobalContextProviders = ({
           {/* Renders every toast(...) from helpers/toast. Mounted once, here. */}
           <Toaster />
           <Onboarding />
+          <DailyCheck />
           <ConfirmHost />
         </TooltipProvider>
       </ThemeModeProvider>

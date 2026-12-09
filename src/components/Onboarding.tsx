@@ -56,6 +56,7 @@ export function Onboarding() {
       // aparece de novo na próxima vez
     }
     setOpen(false);
+    window.dispatchEvent(new Event("ct-onboarding-done"));
   };
 
   return (

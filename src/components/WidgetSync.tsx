@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor, registerPlugin } from "@capacitor/core";
-import { useTasksStore } from "../helpers/useTasksStore";
+import { kindOf, useTasksStore } from "../helpers/useTasksStore";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidaysOf } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
@@ -72,9 +72,31 @@ export function WidgetSync() {
         presencial: !!x.presencial,
       }));
 
+    // Lista do mês para o widget "Calendário e eventos do mês": tarefas não feitas, aniversários e feriados.
+    const ym = today.slice(0, 7);
+    const monthItems = [
+      ...tasks
+        .filter((x) => x.date.startsWith(ym) && !x.done)
+        .map((x) => ({
+          date: x.date,
+          time: x.startTime ?? "",
+          text: `${x.emoji || kindOf(x.kind).emoji} ${x.title}`,
+          color: colorOf(x.category),
+        })),
+      ...birthdays
+        .filter((b) => b.date.slice(0, 2) === ym.slice(5))
+        .map((b) => ({ date: `${ym}-${b.date.slice(3)}`, time: "", text: `🎂 ${b.name}`, color: "#F2C230" })),
+      ...holidaysOf(year, country)
+        .filter((h) => h.date.startsWith(ym))
+        .map((h) => ({ date: h.date, time: "", text: `🎉 ${h.name}`, color: "#C8211B" })),
+    ]
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99"))
+      .slice(0, 120)
+      .map((x) => ({ ...x, today: x.date === today, past: x.date < today }));
+
     updateIosWidget(
       "calendario",
-      { date: today, theme: widgetTheme, presencialDates, holidays, birthdays: birthdays.map((b) => b.date), events },
+      { date: today, theme: widgetTheme, presencialDates, holidays, birthdays: birthdays.map((b) => b.date), events, monthItems },
       "calendario"
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps

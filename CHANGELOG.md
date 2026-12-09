@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.11 (ainda não publicada)
+## 0.1.12
+- Ao abrir o app pela primeira vez no dia: primeiro um pop-up para escolher a bateria de hoje; depois, se houver, um pop-up com os eventos de dias anteriores que não foram feitos. "Remanejar eventos" leva todos para os próximos dias com espaço (pelas horas úteis da categoria, mantendo o horário). "Cancelar eventos" deixa marcar os que foram cancelados (eles saem da agenda) antes de remanejar o resto.
+- Widget novo "Calendário e eventos do mês": igual ao do calendário, mas à direita tem a lista do mês inteiro para rolar, com eventos, aniversários (🎂) e feriados (🎉), cada um com emoji no começo. Tocar num item abre o dia dele.
+- Aniversários: os campos de nome e data não passam mais da tela (e os campos de todas as telas ficam dentro da largura).
+- Telas Categorias, Horas úteis, Bingos, Ajuda, Sobre, Missão e Configurações com o mesmo espaçamento do topo.
+
+## 0.1.11
 - Calendário do Início refeito como na referência: o topo e o resumo do dia ficam parados e só o calendário rola, para baixo e para cima, atravessando os meses (carrega mais sozinho). As setas ao lado do mês continuam funcionando, e tocar no nome do mês volta para o mês atual. Os dias da semana ficam presos no topo do calendário.
 - Resumo do dia ("Dia tranquilo") mais baixo, com cantos menos arredondados e fundo 10% mais transparente.
 - Barra superior padrão em todas as telas, com o menu lateral sempre à esquerda. No Início e no Dia: menu, bateria, moedas, horas úteis, bingos e perfil. Nas outras telas: menu e bateria.

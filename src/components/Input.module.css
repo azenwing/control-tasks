@@ -12,6 +12,9 @@
     border-radius: var(--radius);
     padding: 0 var(--spacing-3);
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     transition:
       border-color var(--animation-duration-fast) ease,
       background-color var(--animation-duration-fast) ease,

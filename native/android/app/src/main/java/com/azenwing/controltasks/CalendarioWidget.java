@@ -30,12 +30,12 @@ public class CalendarioWidget extends AppWidgetProvider {
     private static final Locale PT = new Locale("pt", "BR");
 
     /** Cores de um tema do widget. */
-    private static final class Palette {
+    static final class Palette {
         int bg, todayBg, fg, day, sunday, muted, todayText;
         boolean light;
     }
 
-    private static Palette palette(Context ctx, JSONObject data) {
+    static Palette palette(Context ctx, JSONObject data) {
         String theme = data == null ? "escuro" : data.optString("theme", "escuro");
         boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
             == Configuration.UI_MODE_NIGHT_YES;
@@ -71,11 +71,11 @@ public class CalendarioWidget extends AppWidgetProvider {
         for (int id : ids) mgr.updateAppWidget(id, build(ctx));
     }
 
-    private static int id(Context ctx, String name) {
+    static int id(Context ctx, String name) {
         return ctx.getResources().getIdentifier(name, "id", ctx.getPackageName());
     }
 
-    private static Set<String> set(JSONObject data, String key) {
+    static Set<String> set(JSONObject data, String key) {
         Set<String> out = new HashSet<>();
         if (data == null) return out;
         JSONArray arr = data.optJSONArray(key);
@@ -85,7 +85,7 @@ public class CalendarioWidget extends AppWidgetProvider {
     }
 
     /** Cor da categoria, trocada por cinza quando sumiria no fundo (preto no escuro, quase branco no claro). */
-    private static int barColor(String hex, boolean light) {
+    static int barColor(String hex, boolean light) {
         int c;
         try {
             c = Color.parseColor(hex);
@@ -102,6 +102,25 @@ public class CalendarioWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.ct_widget_calendario);
         JSONObject data = WidgetStore.read(ctx, "calendario");
         Palette p = palette(ctx, data);
+        fillMonth(ctx, v, data, p);
+        String todayIso = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().getTime());
+        Set<String> holidays = set(data, "holidays");
+        Set<String> birthdays = set(data, "birthdays");
+
+        // Feriado ou aniversário hoje: uma linha discreta abaixo da data.
+        StringBuilder note = new StringBuilder();
+        if (holidays.contains(todayIso)) note.append("* Feriado");
+        if (birthdays.contains(todayIso.substring(5))) {
+            if (note.length() > 0) note.append(" · ");
+            note.append("Tem aniversário hoje");
+        }
+        v.setTextViewText(R.id.ct_note, note.toString());
+        v.setViewVisibility(R.id.ct_note, note.length() > 0 ? View.VISIBLE : View.GONE);
+        return fillToday(ctx, v, data, p);
+    }
+
+    /** Parte comum aos dois widgets: fundo, data de hoje, botão + e a grade do mês. */
+    static void fillMonth(Context ctx, RemoteViews v, JSONObject data, Palette p) {
 
         v.setInt(R.id.ct_root, "setBackgroundResource", p.bg);
         for (int i = 0; i < 7; i++) v.setTextColor(id(ctx, "ct_w" + i), i == 0 ? p.sunday : p.day);
@@ -166,17 +185,10 @@ public class CalendarioWidget extends AppWidgetProvider {
             v.setTextColor(a, i % 7 == 0 ? p.sunday : p.day);
             v.setOnClickPendingIntent(c, WidgetStore.openRoute(ctx, "/calendario?dia=" + dIso, 2000 + i));
         }
+    }
 
-        // Feriado ou aniversário hoje: uma linha discreta abaixo da data.
-        StringBuilder note = new StringBuilder();
-        if (holidays.contains(todayIso)) note.append("* Feriado");
-        if (birthdays.contains(todayIso.substring(5))) {
-            if (note.length() > 0) note.append(" · ");
-            note.append("Tem aniversário hoje");
-        }
-        v.setTextViewText(R.id.ct_note, note.toString());
-        v.setViewVisibility(R.id.ct_note, note.length() > 0 ? View.VISIBLE : View.GONE);
-
+    /** Lado direito do widget do dia: os eventos de hoje. */
+    private static RemoteViews fillToday(Context ctx, RemoteViews v, JSONObject data, Palette p) {
         for (int i = 0; i < EVENTS; i++) v.setViewVisibility(id(ctx, "ct_ev" + i), View.GONE);
 
         if (data == null || WidgetStore.isStale(data)) {

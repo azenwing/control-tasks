@@ -30,9 +30,12 @@ Para atualizar, baixe o `.apk` da versão nova e instale por cima: os dados cont
   - Tocar em um dia abre o app naquele dia.
   - O widget segue o tema do app (claro, escuro ou igual ao celular), escolhido em **Configurações** ou no menu lateral.
 
-  Para adicionar: toque e segure na tela inicial, **Widgets**, procure **Control Tasks**.
+- **Widget do mês**: igual ao de calendário, mas à direita mostra a lista do mês inteiro (dá para rolar) com eventos, aniversários 🎂 e feriados 🎉.
+
+  Para adicionar: toque e segure na tela inicial, **Widgets**, procure **Control Tasks** e escolha **Calendário do mês** ou **Calendário e eventos do mês**.
 - **Aniversários e feriados**: cadastre os aniversários no menu lateral; os feriados do Brasil ou de Portugal (escolha em Configurações) são calculados sozinhos.
 - **Configurações**: tema (claro, escuro ou igual ao celular, vale também para o widget), país do calendário e **backup** (salvar e restaurar um arquivo com todos os dados).
+- **Pop-ups do dia**: na primeira abertura do dia, o app pergunta a bateria de hoje e mostra os eventos de dias anteriores que não foram feitos, para remanejar ou marcar como cancelados.
 - **Boas-vindas**: na primeira vez, o app pergunta o país (já vem marcado pelo celular), as horas úteis e o tema.
 - **Aviso de versão nova**: com internet, o app confere as Releases e mostra um aviso com o botão **Baixar** quando sai uma versão nova.
 - **Ajuda, Sobre e Nossa missão** no menu lateral.
@@ -43,7 +46,7 @@ Para atualizar, baixe o `.apk` da versão nova e instale por cima: os dados cont
 O app nasceu no [Floot](https://floot.com), mas este repositório é independente dele: o app funciona sem conta, sem servidor e sem internet.
 
 - `src/`: o app (React + TypeScript + Vite). Os textos das telas novas ficam em `src/i18n/` (base para a versão pt-PT). As cores do tema ficam em `src/base.css`.
-- `native/android/`: o código Android do widget, o botão voltar e a ponte que leva os dados do app para o widget (e salva o arquivo de backup).
+- `native/android/`: o código Android dos 2 widgets, o botão voltar e a ponte que leva os dados do app para o widget (e salva o arquivo de backup).
 - `.github/workflows/apk.yml`: a cada mudança no código, o GitHub monta o app com o Capacitor, gera o APK e publica uma nova versão em Releases (também dá para rodar à mão em Actions → "Gerar APK" → "Run workflow").
 
 ## Versões

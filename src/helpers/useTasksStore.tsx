@@ -144,6 +144,24 @@ const actions = {
     }
     commit({ ...state, tasks });
   },
+  /** Tarefas de dias que já passaram e não foram feitas (sem contar as sem dia definido, que o app já reencaixa). */
+  lateTasks: (): Task[] => {
+    const today = dateUtils.today();
+    return state.tasks.filter((x) => !x.done && !x.floating && x.date < today);
+  },
+  // Depois do pop-up do dia: apaga as canceladas e encaixa as outras nos próximos dias com espaço,
+  // seguindo as horas úteis da categoria (o mesmo padrão das tarefas sem dia definido). O horário é mantido.
+  rescheduleLate: (keepIds: string[], cancelIds: string[]) => {
+    const today = dateUtils.today();
+    let tasks = state.tasks.filter((x) => !cancelIds.includes(x.id));
+    for (const id of keepIds) {
+      const x = tasks.find((y) => y.id === id);
+      if (!x) continue;
+      const d = findSlot(tasks, today, x.durationMin / 60, x.category, x.id);
+      tasks = tasks.map((y) => (y.id === id ? { ...y, date: d } : y));
+    }
+    commit({ ...state, tasks });
+  },
   setCategoryGoal: (cat: string, goalId: string | null) => {
     const categoryGoals = { ...state.categoryGoals };
     if (goalId) categoryGoals[cat] = goalId;

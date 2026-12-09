@@ -2,4 +2,6 @@
 <resources>
     <string name="ct_widget_cal_name">Calendário do mês</string>
     <string name="ct_widget_cal_desc">Mês com o dia de hoje, compromissos presenciais, feriados e aniversários, e os eventos de hoje.</string>
+    <string name="ct_widget_mes_name">Calendário e eventos do mês</string>
+    <string name="ct_widget_mes_desc">Mês com o dia de hoje e, ao lado, a lista do mês para rolar: eventos, aniversários e feriados.</string>
 </resources>

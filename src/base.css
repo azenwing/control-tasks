@@ -167,3 +167,12 @@ body {
   -webkit-overflow-scrolling: touch;
   padding-bottom: var(--spacing-6) !important;
 }
+
+/* Campos nunca passam da largura da tela (o seletor de data do Android tem largura mínima própria). */
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}

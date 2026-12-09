@@ -1,7 +1,7 @@
 """Prepara o projeto Android gerado pelo Capacitor (pasta android/).
 
 - copia o código nativo dos widgets (native/android) por cima de android/
-- registra o widget de calendário no AndroidManifest.xml
+- registra os widgets (calendário do dia e calendário do mês) no AndroidManifest.xml
 - define a versão do app a partir do número da build
 
 Uso: python3 scripts/prepare_android.py NUMERO_DA_BUILD
@@ -27,6 +27,14 @@ receivers = """
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ct_widget_calendario_info" />
         </receiver>
+        <receiver android:name=".MesWidget" android:exported="false" android:label="@string/ct_widget_mes_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ct_widget_mes_info" />
+        </receiver>
+        <service android:name=".MesWidgetService" android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
 """
 if "CalendarioWidget" not in text:
     text = text.replace("</application>", receivers + "    </application>", 1)
