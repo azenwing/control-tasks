@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.10 (ainda não publicada)
+## 0.1.11 (ainda não publicada)
+- Calendário do Início refeito como na referência: o topo e o resumo do dia ficam parados e só o calendário rola, para baixo e para cima, atravessando os meses (carrega mais sozinho). As setas ao lado do mês continuam funcionando, e tocar no nome do mês volta para o mês atual. Os dias da semana ficam presos no topo do calendário.
+- Resumo do dia ("Dia tranquilo") mais baixo, com cantos menos arredondados e fundo 10% mais transparente.
+- Barra superior padrão em todas as telas, com o menu lateral sempre à esquerda. No Início e no Dia: menu, bateria, moedas, horas úteis, bingos e perfil. Nas outras telas: menu e bateria.
+- Tocar na bateria abre as opções de 20% a 100% em qualquer tela.
+- Tela Dia sem o botão "Nova tarefa neste dia": eventos novos só pelo botão +.
+- Botão de Categorias do menu inferior trancado (vai virar outra área); Categorias continua no menu lateral.
+- Telas do menu lateral (Categorias, Aniversários, Ajuda, Sobre, Nossa missão, Configurações) sem blocos brancos: fundo normal com linhas dividindo as seções.
+- O widget segue sempre o tema do app (claro, escuro ou igual ao celular); a opção separada de tema do widget saiu.
+
+## 0.1.10
 - Tema novo inspirado na personagem: azul #0B4DA2, vermelho #C8211B, creme e amarelo; o modo escuro ficou azul-marinho. O widget acompanha (dias presenciais em amarelo).
 - A barra de status do celular (hora, notificações, bateria) fica sempre visível, com os ícones legíveis no claro e no escuro.
 - O botão voltar do Android volta para a tela anterior (ou fecha o menu ou o aviso aberto); na primeira tela, sai do app.

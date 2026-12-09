@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet";
 import { Minus, Plus } from "lucide-react";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { useTasksStore } from "../helpers/useTasksStore";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { dateUtils } from "../helpers/dateUtils";
@@ -17,12 +17,12 @@ export default function HorasUteisPage() {
         <title>Horas úteis · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Seu dia, por área</p>
             <h1 className={styles.title}>Horas úteis</h1>
           </div>
-          <SideMenu />
         </header>
 
         <p className={styles.hint}>

@@ -32,10 +32,12 @@
 }
 
 .card {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-4);
-  box-shadow: var(--shadow-md);
+  /* Sem bloco: fundo normal da tela e uma linha dividindo as seções, como no menu lateral. */
+  background: transparent;
+  border-radius: 0;
+  padding: var(--spacing-4) 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-3);
@@ -159,4 +161,8 @@
 
 .hiddenFile {
   display: none;
+}
+
+.card:last-of-type {
+  border-bottom: none;
 }

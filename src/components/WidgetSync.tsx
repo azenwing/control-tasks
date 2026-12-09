@@ -6,7 +6,7 @@ import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidaysOf } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
 import { updateIosWidget } from "../helpers/iosWidgetData";
-import { useWidgetTheme } from "../helpers/widgetTheme";
+import { useThemeMode } from "../helpers/themeMode";
 import { useCountry } from "../helpers/country";
 
 const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> }>("FlootWidgets");
@@ -14,7 +14,9 @@ const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> 
 // Mantém o widget de calendário em dia e abre a tela pedida por um toque no widget.
 export function WidgetSync() {
   const { tasks, reflowFloating, colorOf } = useTasksStore();
-  const { widgetTheme } = useWidgetTheme();
+  // O widget segue sempre o tema do app: claro, escuro ou igual ao celular.
+  const { mode } = useThemeMode();
+  const widgetTheme = mode === "auto" ? "auto" : mode === "dark" ? "escuro" : "claro";
   const { birthdays } = useBirthdaysStore();
   const { country } = useCountry();
   const navigate = useNavigate();

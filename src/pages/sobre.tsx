@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet";
 import { ExternalLink } from "lucide-react";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { APP_VERSION, RELEASES_URL } from "../helpers/appVersion";
 import { openExternal } from "../helpers/googleCalendarLink";
 import changelog from "../../CHANGELOG.md?raw";
@@ -30,12 +30,12 @@ export default function SobrePage() {
         <title>Sobre · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Control Tasks</p>
             <h1 className={styles.title}>Sobre</h1>
           </div>
-          <SideMenu />
         </header>
 
         <section className={styles.card}>

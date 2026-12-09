@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import styles from "./info.module.css";
 
 const faq: { q: string; a: string }[] = [
@@ -45,12 +45,12 @@ export default function AjudaPage() {
         <title>Ajuda · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Dúvidas comuns</p>
             <h1 className={styles.title}>Ajuda</h1>
           </div>
-          <SideMenu />
         </header>
         {faq.map((f) => (
           <section key={f.q} className={styles.card}>

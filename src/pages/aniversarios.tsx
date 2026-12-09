@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidaysOf } from "../helpers/holidays";
 import { countries, useCountry } from "../helpers/country";
@@ -34,12 +34,12 @@ export default function AniversariosPage() {
         <title>Aniversários · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Datas especiais</p>
             <h1 className={styles.title}>Aniversários</h1>
           </div>
-          <SideMenu />
         </header>
 
         <p className={styles.hint}>

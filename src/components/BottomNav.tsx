@@ -10,7 +10,7 @@ import styles from "./BottomNav.module.css";
 type Active = "hoje" | "calendario" | "habitos" | "categorias";
 type Props = { active?: Active };
 
-// Cápsula com o + no centro, só com ícones: Dia | Início | + | Hábitos (trancado) | Categorias.
+// Cápsula com o + no centro, só com ícones: Dia | Início | + | Hábitos (trancado) | área nova (trancada).
 // Fica no fim da coluna do app (não cobre o conteúdo).
 export function BottomNav({ active }: Props) {
   const navigate = useNavigate();
@@ -43,9 +43,17 @@ export function BottomNav({ active }: Props) {
           <Heart size={24} />
           <Lock size={11} className={styles.lockBadge} />
         </button>
-        <Link to="/categorias" className={cls("categorias")} aria-label={tx("nav.categories")} title={tx("nav.categories")}>
+        {/* Este botão vai virar outra área; por enquanto fica trancado (Categorias continua no menu lateral). */}
+        <button
+          type="button"
+          className={`${styles.item} ${styles.itemLocked}`}
+          onClick={() => showLocked()}
+          aria-label={tx("nav.soon")}
+          title={tx("nav.soon")}
+        >
           <Tags size={24} />
-        </Link>
+          <Lock size={11} className={styles.lockBadge} />
+        </button>
       </nav>
     </div>
   );

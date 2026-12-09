@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, UIEvent } from "react";
 import { Helmet } from "react-helmet";
-import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, Battery, ChevronLeft, ChevronRight, MapPin, Trophy, Undo2, Wand2, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, MapPin, Undo2, Wand2, X } from "lucide-react";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { useBattery } from "../helpers/useBattery";
 import { kindOf, useTasksStore } from "../helpers/useTasksStore";
@@ -16,18 +16,23 @@ import { dateUtils } from "../helpers/dateUtils";
 import { useCountry } from "../helpers/country";
 import styles from "./_index.module.css";
 
-const batteryPresets = [20, 40, 60, 80, 100];
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const monthsShort = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const MAX_CARDS = 3;
 
-// Semanas completas do mês (com os dias vizinhos para fechar a primeira e a última semana).
-function monthWeeks(year: number, month0: number): string[][] {
-  const first = dateUtils.toISO(new Date(year, month0, 1));
-  const last = dateUtils.toISO(new Date(year, month0 + 1, 0));
+// Mês como número contínuo (ano * 12 + mês) para somar e comparar fácil.
+const monthKey = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
+const keyToYM = (k: number) => ({ year: Math.floor(k / 12), month: k % 12 });
+
+// Semanas completas (domingo a sábado) do primeiro dia do mês `fromKey` até o último dia do mês `toKey`.
+function weeksBetween(fromKey: number, toKey: number): string[][] {
+  const a = keyToYM(fromKey);
+  const z = keyToYM(toKey);
+  const first = dateUtils.toISO(new Date(a.year, a.month, 1));
+  const last = dateUtils.toISO(new Date(z.year, z.month + 1, 0));
   let d = dateUtils.addDays(first, -dateUtils.fromISO(first).getDay());
-  const end = dateUtils.addDays(last, 6 - dateUtils.fromISO(last).getDay());
   const weeks: string[][] = [];
-  while (d <= end) {
+  while (d <= last) {
     const w: string[] = [];
     for (let i = 0; i < 7; i++) {
       w.push(d);
@@ -42,7 +47,7 @@ const byTime = (a: Task, b: Task) => (a.startTime ?? "99:99").localeCompare(b.st
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { battery, setBattery } = useBattery();
+  const { battery } = useBattery();
   const t = useTasksStore();
   const wh = useWorkHours(t.categories);
   const b = useBirthdaysStore();
@@ -50,25 +55,87 @@ export default function HomePage() {
   const { filter, setFilter } = useCategoryFilter(t.categories);
 
   const today = dateUtils.today();
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
+  const todayKey = monthKey(today);
   const [editing, setEditing] = useState(false);
-  const todayRef = useRef<HTMLDivElement | null>(null);
 
-  const weeks = useMemo(() => monthWeeks(year, month), [year, month]);
-  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  // Calendário contínuo: dá para rolar para baixo e para cima (carrega mais meses) e usar as setas.
+  const [range, setRange] = useState({ from: todayKey - 2, to: todayKey + 4 });
+  const [shown, setShown] = useState(todayKey);
+  const weeks = useMemo(() => weeksBetween(range.from, range.to), [range]);
 
-  // Abre o mês atual já na semana de hoje.
-  useEffect(() => {
-    if (isCurrentMonth) todayRef.current?.scrollIntoView({ block: "center" });
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const headRef = useRef<HTMLDivElement | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const pendingJump = useRef<string | null>(null); // semana para onde rolar depois de carregar mais meses
+  const keepOffset = useRef<number | null>(null); // altura antes de carregar meses em cima (para a tela não pular)
+
+  const weekStartOf = (iso: string) => dateUtils.addDays(iso, -dateUtils.fromISO(iso).getDay());
+
+  /** Rola até a semana que começa em `weekStart`, logo abaixo dos dias da semana fixos. */
+  const scrollToWeek = useCallback((weekStart: string, smooth: boolean) => {
+    const box = scrollRef.current;
+    const row = rowRefs.current.get(weekStart);
+    const head = headRef.current;
+    if (!box || !row || !head) return false;
+    const delta = row.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
+    box.scrollTo({ top: box.scrollTop + delta, behavior: smooth ? "smooth" : "auto" });
+    return true;
+  }, []);
+
+  const goToMonth = (k: number) => {
+    const { year, month } = keyToYM(k);
+    const target = weekStartOf(dateUtils.toISO(new Date(year, month, 1)));
+    setShown(k);
+    if (k < range.from || k > range.to) {
+      pendingJump.current = target;
+      if (k < range.from) keepOffset.current = null;
+      setRange((r) => ({ from: Math.min(r.from, k - 1), to: Math.max(r.to, k + 1) }));
+      return;
+    }
+    scrollToWeek(target, false);
+  };
+
+  // Abre já na semana de hoje.
+  useLayoutEffect(() => {
+    scrollToWeek(weekStartOf(today), false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const shiftMonth = (delta: number) => {
-    const d = new Date(year, month + delta, 1);
-    setYear(d.getFullYear());
-    setMonth(d.getMonth());
+  // Depois de carregar mais meses: mantém a posição (meses em cima) ou rola até o mês pedido pelas setas.
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box) return;
+    if (keepOffset.current !== null) {
+      box.scrollTop += box.scrollHeight - keepOffset.current;
+      keepOffset.current = null;
+    }
+    if (pendingJump.current) {
+      const target = pendingJump.current;
+      pendingJump.current = null;
+      scrollToWeek(target, false);
+    }
+  }, [weeks, scrollToWeek]);
+
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const box = e.currentTarget;
+    const head = headRef.current;
+    if (!head) return;
+    // Mês mostrado no topo: o da primeira semana visível (pelo último dia dela).
+    const limit = head.getBoundingClientRect().bottom + 8;
+    for (const w of weeks) {
+      const row = rowRefs.current.get(w[0]);
+      if (row && row.getBoundingClientRect().bottom > limit) {
+        const k = monthKey(w[6]);
+        if (k !== shown) setShown(k);
+        break;
+      }
+    }
+    // Perto do fim ou do começo: carrega mais meses.
+    if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) setRange((r) => ({ ...r, to: r.to + 2 }));
+    else if (box.scrollTop < 300 && keepOffset.current === null && pendingJump.current === null) {
+      keepOffset.current = box.scrollHeight;
+      setRange((r) => ({ ...r, from: r.from - 2 }));
+    }
   };
 
   // Carga de hoje: considera todas as categorias (o filtro só muda o que aparece na grade).
@@ -104,6 +171,7 @@ export default function HomePage() {
     return iso === today ? (base * battery) / 100 : base;
   };
   const hasBirthday = (iso: string) => b.birthdays.some((x) => x.date === iso.slice(5));
+  const shownYM = keyToYM(shown);
 
   return (
     <>
@@ -112,52 +180,23 @@ export default function HomePage() {
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Helmet>
       <div className={styles.app}>
-        {/* Barra superior: menu, bateria no centro, horas úteis e bingos à direita */}
-        <header className={styles.topBar}>
-          <SideMenu />
-          <button type="button" className={styles.batteryPill} onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
-            <span className={styles.batteryValue}>
-              <Battery size={18} /> {battery}%
-            </span>
-            <span className={styles.batteryLabel}>bateria de hoje</span>
-          </button>
-          <div className={styles.topRight}>
-            <Link to="/horas-uteis" className={styles.roundBtn} aria-label="Horas úteis por categoria">
-              <BarChart3 size={20} />
-            </Link>
-            <Link to="/objetivos" className={styles.roundBtn} aria-label="Meus bingos e objetivos">
-              <Trophy size={20} />
-            </Link>
-          </div>
-        </header>
+        <div className={styles.top}>
+          <TopBar variant="full" />
 
-        {/* Resumo do dia: carga, bateria e remanejar */}
-        <section className={`${styles.summary} ${overloaded ? styles.summaryOver : ""}`}>
-          <span className={styles.weatherIcon} aria-hidden>{weather.icon}</span>
-          <div className={styles.summaryText}>
-            <div className={styles.summaryHead}>
-              <strong className={styles.summaryTitle}>{weather.title}</strong>
-              <button type="button" className={styles.editBtn} onClick={() => setEditing((v) => !v)}>
-                {editing ? "Fechar" : "Editar"}
-              </button>
-            </div>
-            <p className={styles.summaryLine}>
-              {dateUtils.formatHours(used)} planejadas de {dateUtils.formatHours(capacity)} que cabem hoje com {battery}% de bateria.
-            </p>
-            {editing && (
-              <div className={styles.editor}>
-                <div className={styles.presets}>
-                  {batteryPresets.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`${styles.preset} ${battery === p ? styles.presetActive : ""}`}
-                      onClick={() => setBattery(p)}
-                    >
-                      {p}%
-                    </button>
-                  ))}
-                </div>
+          {/* Resumo do dia: carga, bateria e remanejar */}
+          <section className={`${styles.summary} ${overloaded ? styles.summaryOver : ""}`}>
+            <span className={styles.weatherIcon} aria-hidden>{weather.icon}</span>
+            <div className={styles.summaryText}>
+              <div className={styles.summaryHead}>
+                <strong className={styles.summaryTitle}>{weather.title}</strong>
+                <button type="button" className={styles.editBtn} onClick={() => setEditing((v) => !v)}>
+                  {editing ? "Fechar" : "Editar"}
+                </button>
+              </div>
+              <p className={styles.summaryLine}>
+                {dateUtils.formatHours(used)} de {dateUtils.formatHours(capacity)} hoje, com {battery}% de bateria.
+              </p>
+              {editing && (
                 <ul className={styles.catLoad}>
                   {perCategory.map((r) => (
                     <li key={r.c} className={styles.catLoadRow}>
@@ -169,77 +208,95 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-            {(overloaded || movedCount > 0) && (
-              <div className={styles.summaryActions}>
-                {overloaded && (
-                  <button type="button" className={styles.actionBtn} onClick={() => t.rearrangeDay(today, capacity, wh.hours)}>
-                    <Wand2 size={15} /> Remanejar
-                  </button>
-                )}
-                {movedCount > 0 && (
-                  <button type="button" className={styles.actionGhost} onClick={() => t.undoMove()}>
-                    <Undo2 size={15} /> Desfazer ({movedCount})
-                  </button>
-                )}
-              </div>
-            )}
+              )}
+              {(overloaded || movedCount > 0) && (
+                <div className={styles.summaryActions}>
+                  {overloaded && (
+                    <button type="button" className={styles.actionBtn} onClick={() => t.rearrangeDay(today, capacity, wh.hours)}>
+                      <Wand2 size={14} /> Remanejar
+                    </button>
+                  )}
+                  {movedCount > 0 && (
+                    <button type="button" className={styles.actionGhost} onClick={() => t.undoMove()}>
+                      <Undo2 size={14} /> Desfazer ({movedCount})
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <div className={styles.filters} role="toolbar" aria-label="Filtrar por categoria">
+            <button type="button" className={`${styles.filter} ${!filter ? styles.filterOn : ""}`} onClick={() => setFilter(null)}>
+              Todas
+            </button>
+            {t.categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`${styles.filter} ${filter === c ? styles.filterOn : ""}`}
+                onClick={() => setFilter(filter === c ? null : c)}
+              >
+                <span className={styles.dot} style={{ background: t.colorOf(c) }} /> {c}
+              </button>
+            ))}
           </div>
-        </section>
-
-        {/* Mês e filtro por categoria */}
-        <div className={styles.monthBar}>
-          <button type="button" className={styles.roundBtn} aria-label="Mês anterior" onClick={() => shiftMonth(-1)}>
-            <ChevronLeft size={18} />
-          </button>
-          <span className={styles.monthPill}>{dateUtils.monthTitle(year, month)}</span>
-          <button type="button" className={styles.roundBtn} aria-label="Próximo mês" onClick={() => shiftMonth(1)}>
-            <ChevronRight size={18} />
-          </button>
+          {filter && (
+            <p className={styles.filterNote}>
+              Mostrando só <strong>{filter}</strong>.
+              <button type="button" className={styles.clearFilter} onClick={() => setFilter(null)}>
+                <X size={13} /> mostrar todas
+              </button>
+            </p>
+          )}
         </div>
 
-        <div className={styles.filters} role="toolbar" aria-label="Filtrar por categoria">
-          <button type="button" className={`${styles.filter} ${!filter ? styles.filterOn : ""}`} onClick={() => setFilter(null)}>
-            Todas
-          </button>
-          {t.categories.map((c) => (
+        {/* Só o calendário rola; o topo e o resumo ficam parados, como na referência. */}
+        <div className={styles.scroller} ref={scrollRef} onScroll={onScroll}>
+        {/* Cabeçalho fixo: dias da semana e mês com setas */}
+        <div className={styles.stickyHead} ref={headRef}>
+          <div className={styles.monthBar}>
+            <button type="button" className={styles.arrow} aria-label="Mês anterior" onClick={() => goToMonth(shown - 1)}>
+              <ChevronLeft size={18} />
+            </button>
             <button
-              key={c}
               type="button"
-              className={`${styles.filter} ${filter === c ? styles.filterOn : ""}`}
-              onClick={() => setFilter(filter === c ? null : c)}
+              className={styles.monthPill}
+              onClick={() => goToMonth(todayKey)}
+              title="Voltar para o mês atual"
             >
-              <span className={styles.dot} style={{ background: t.colorOf(c) }} /> {c}
+              {dateUtils.monthTitle(shownYM.year, shownYM.month)}
             </button>
-          ))}
-        </div>
-        {filter && (
-          <p className={styles.filterNote}>
-            Mostrando só <strong>{filter}</strong>.
-            <button type="button" className={styles.clearFilter} onClick={() => setFilter(null)}>
-              <X size={13} /> mostrar todas
+            <button type="button" className={styles.arrow} aria-label="Próximo mês" onClick={() => goToMonth(shown + 1)}>
+              <ChevronRight size={18} />
             </button>
-          </p>
-        )}
-
-        {/* Grade do mês em semanas */}
-        <div className={styles.calendar}>
+          </div>
           <div className={styles.weekHead}>
             {weekdays.map((w, i) => (
               <span key={w} className={i === 0 ? styles.sunday : undefined}>{w}</span>
             ))}
           </div>
+        </div>
+
+        {/* Semanas, uma embaixo da outra, atravessando os meses */}
+        <div className={styles.calendar}>
           {weeks.map((week) => (
-            <div key={week[0]} className={styles.week}>
+            <div
+              key={week[0]}
+              className={styles.week}
+              ref={(el) => {
+                if (el) rowRefs.current.set(week[0], el);
+                else rowRefs.current.delete(week[0]);
+              }}
+            >
               {week.map((iso, i) => {
-                const inMonth = Number(iso.slice(5, 7)) - 1 === month;
                 const list = tasksOn(iso);
                 const hours = hoursOn(iso);
                 const over = hours > limitOn(iso);
                 const isToday = iso === today;
+                const dayNum = Number(iso.slice(8));
                 return (
-                  <div key={iso} ref={isToday ? todayRef : undefined} className={`${styles.day} ${inMonth ? "" : styles.dayOut}`}>
+                  <div key={iso} className={`${styles.day} ${monthKey(iso) % 2 ? styles.dayAlt : ""}`}>
                     <button
                       type="button"
                       className={styles.dayHead}
@@ -248,7 +305,8 @@ export default function HomePage() {
                     >
                       <span className={`${styles.dayNum} ${isToday ? styles.dayToday : ""} ${i === 0 && !isToday ? styles.sunday : ""}`}>
                         {hasBirthday(iso) && <span className={styles.hat} aria-label="aniversário">🥳</span>}
-                        {Number(iso.slice(8))}
+                        {dayNum === 1 && !isToday && <span className={styles.monthTag}>{monthsShort[Number(iso.slice(5, 7)) - 1]}&nbsp;</span>}
+                        {dayNum}
                         {holidayOn(iso) && <span className={styles.holiday}>*</span>}
                       </span>
                       {hours > 0 && (
@@ -258,28 +316,25 @@ export default function HomePage() {
                       )}
                     </button>
                     <div className={styles.cards}>
-                      {list.slice(0, MAX_CARDS).map((x) => {
-                        const color = t.colorOf(x.category);
-                        return (
-                          <button
-                            key={x.id}
-                            type="button"
-                            className={`${styles.card} ${x.done ? styles.cardDone : ""} ${x.floating ? styles.cardFloating : ""}`}
-                            style={{ "--cat": color } as CSSProperties}
-                            onClick={() => navigate(`/tarefa?id=${x.id}`)}
-                            title={x.title}
-                          >
-                            {!x.done && (
-                              <span className={styles.cardIcon}>
-                                {x.emoji || kindOf(x.kind).emoji}
-                                {x.presencial && <MapPin size={10} className={styles.pin} />}
-                              </span>
-                            )}
-                            <span className={styles.cardTitle}>{x.title}</span>
-                            {!x.done && x.startTime && <span className={styles.cardTime}>{x.startTime}</span>}
-                          </button>
-                        );
-                      })}
+                      {list.slice(0, MAX_CARDS).map((x) => (
+                        <button
+                          key={x.id}
+                          type="button"
+                          className={`${styles.card} ${x.done ? styles.cardDone : ""} ${x.floating ? styles.cardFloating : ""}`}
+                          style={{ "--cat": t.colorOf(x.category) } as CSSProperties}
+                          onClick={() => navigate(`/tarefa?id=${x.id}`)}
+                          title={x.title}
+                        >
+                          {!x.done && (
+                            <span className={styles.cardIcon}>
+                              {x.emoji || kindOf(x.kind).emoji}
+                              {x.presencial && <MapPin size={10} className={styles.pin} />}
+                            </span>
+                          )}
+                          <span className={styles.cardTitle}>{x.title}</span>
+                          {!x.done && x.startTime && <span className={styles.cardTime}>{x.startTime}</span>}
+                        </button>
+                      ))}
                       {list.length > MAX_CARDS && (
                         <button type="button" className={styles.more} onClick={() => navigate(`/calendario?dia=${iso}`)}>
                           +{list.length - MAX_CARDS}
@@ -292,7 +347,7 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-
+        </div>
       </div>
 
       <BottomNav active="hoje" />

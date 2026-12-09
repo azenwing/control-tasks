@@ -1,25 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { CSSProperties } from "react";
 import { Helmet } from "react-helmet";
-import {
-  BarChart3,
-  Battery,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Coins,
-  Lock,
-  MapPin,
-  Plus,
-  Repeat as RepeatIcon,
-  Shuffle,
-  Trash2,
-  Trophy,
-  UserRound,
-} from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Check, ChevronLeft, ChevronRight, MapPin, Repeat as RepeatIcon, Shuffle, Trash2 } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { confirmAction } from "../components/ConfirmDialog";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { kindOf, useTasksStore } from "../helpers/useTasksStore";
@@ -30,12 +15,9 @@ import { holidayOn } from "../helpers/holidays";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { useCategoryFilter } from "../helpers/useCategoryFilter";
 import { useCountry } from "../helpers/country";
-import { useBackClose } from "../helpers/backButton";
-import { showLocked } from "../helpers/locked";
 import { tx } from "../i18n";
 import styles from "./calendario.module.css";
 
-const batteryPresets = [20, 40, 60, 80, 100];
 const durationLabel = (m: number) => (m < 60 ? `${m}min` : dateUtils.formatHours(m / 60));
 const byTime = (a: Task, b: Task) => (a.startTime ?? "99:99").localeCompare(b.startTime ?? "99:99");
 const validDay = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
@@ -44,7 +26,7 @@ const validDay = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d :
 export default function CalendarioPage() {
   const t = useTasksStore();
   const wh = useWorkHours(t.categories);
-  const { battery, setBattery } = useBattery();
+  const { battery } = useBattery();
   const b = useBirthdaysStore();
   useCountry(); // redesenha os feriados se o país mudar
   const { filter, setFilter } = useCategoryFilter(t.categories);
@@ -54,8 +36,6 @@ export default function CalendarioPage() {
   // O dia fica no endereço (?dia=AAAA-MM-DD): ao voltar de uma tarefa, a tela reabre no mesmo dia.
   const selected = validDay(params.get("dia")) ?? today;
   const setSelected = (d: string) => setParams({ dia: d }, { replace: true });
-  const [batteryOpen, setBatteryOpen] = useState(false);
-  useBackClose(batteryOpen, () => setBatteryOpen(false));
 
   // ?novo=1 (botão + do widget) abre a tela de nova tarefa.
   useEffect(() => {
@@ -71,7 +51,6 @@ export default function CalendarioPage() {
   const holiday = holidayOn(selected);
   const birthdays = b.birthdays.filter((x) => x.date === selected.slice(5));
 
-  const startNew = () => navigate(`/tarefa?dia=${selected}${filter ? `&cat=${encodeURIComponent(filter)}` : ""}`);
 
   const remove = async (x: Task) => {
     const ok = await confirmAction({ title: tx("day.deleteTitle", { title: x.title }), message: tx("day.deleteText") });
@@ -120,52 +99,7 @@ export default function CalendarioPage() {
         <title>Dia · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
-        {/* Barra superior: menu | bateria | moedas | horas úteis | bingos | perfil */}
-        <header className={styles.topBar}>
-          <SideMenu />
-          <button
-            type="button"
-            className={styles.battery}
-            onClick={() => setBatteryOpen((v) => !v)}
-            aria-expanded={batteryOpen}
-            aria-label={tx("top.battery", { n: battery })}
-          >
-            <Battery size={18} /> {battery}%
-          </button>
-          <span className={styles.topSpacer} />
-          <button type="button" className={`${styles.roundBtn} ${styles.locked}`} onClick={() => showLocked("Moedas")} aria-label={tx("top.coins")}>
-            <Coins size={19} />
-            <Lock size={10} className={styles.lockBadge} />
-          </button>
-          <Link to="/horas-uteis" className={styles.roundBtn} aria-label={tx("top.hours")}>
-            <BarChart3 size={19} />
-          </Link>
-          <Link to="/objetivos" className={styles.roundBtn} aria-label={tx("top.goals")}>
-            <Trophy size={19} />
-          </Link>
-          <button type="button" className={`${styles.roundBtn} ${styles.locked}`} onClick={() => showLocked("Perfil")} aria-label={tx("top.profile")}>
-            <UserRound size={19} />
-            <Lock size={10} className={styles.lockBadge} />
-          </button>
-        </header>
-
-        {batteryOpen && (
-          <div className={styles.presets}>
-            {batteryPresets.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className={`${styles.preset} ${battery === p ? styles.presetOn : ""}`}
-                onClick={() => {
-                  setBattery(p);
-                  setBatteryOpen(false);
-                }}
-              >
-                {p}%
-              </button>
-            ))}
-          </div>
-        )}
+        <TopBar variant="full" />
 
         {/* Dia mostrado, com setas para o anterior e o próximo */}
         <section className={styles.dayHead}>
@@ -221,9 +155,6 @@ export default function CalendarioPage() {
           </>
         )}
 
-        <button type="button" className={styles.newBtn} onClick={startNew}>
-          <Plus size={18} /> {tx("day.new")}
-        </button>
       </div>
       <BottomNav active="calendario" />
     </>

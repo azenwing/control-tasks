@@ -16,6 +16,7 @@ export const ptBR = {
   "nav.new": "Nova tarefa",
   "nav.habits": "Hábitos (em breve)",
   "nav.categories": "Categorias",
+  "nav.soon": "Categorias (trancado; use o menu lateral)",
 
   "menu.open": "Abrir menu",
   "menu.close": "Fechar menu",

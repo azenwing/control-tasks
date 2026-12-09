@@ -4,7 +4,7 @@ import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { useTasksStore } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import styles from "./categorias.module.css";
@@ -80,12 +80,12 @@ export default function CategoriasPage() {
         <title>Categorias · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Do seu jeito</p>
             <h1 className={styles.title}>Categorias</h1>
           </div>
-          <SideMenu />
         </header>
 
         <p className={styles.hint}>

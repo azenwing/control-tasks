@@ -15,22 +15,24 @@ Para atualizar, baixe o `.apk` da versão nova e instale por cima: os dados cont
 
 ## O que o app faz
 
-- **Início**: o mês em semanas com os cartões das tarefas de cada dia, resumo do dia (bateria, carga, Remanejar e Desfazer) e filtro por categoria. Tocar num dia abre esse dia.
-- **Dia**: as tarefas de um dia em cartões (ícone na cor da categoria, duração em destaque e o tipo do evento num selo). Abre sempre em hoje; as setas passam para o dia anterior ou o próximo. No topo: menu, bateria, moedas e perfil (em breve), horas úteis e bingos.
+- **Início**: calendário contínuo em semanas (rola para baixo e para cima atravessando os meses, ou use as setas do mês) com os cartões das tarefas de cada dia, resumo do dia (carga, Remanejar e Desfazer) e filtro por categoria. Tocar num dia abre esse dia.
+- **Dia**: as tarefas de um dia em cartões (ícone na cor da categoria, duração em destaque e o tipo do evento num selo). Abre sempre em hoje; as setas passam para o dia anterior ou o próximo. Tarefas novas são criadas pelo botão +.
+- **Barra superior**: menu lateral sempre à esquerda. No Início e no Dia: menu, bateria, moedas e perfil (em breve), horas úteis e bingos; nas outras telas, menu e bateria.
 - **Bingo do ano**: cada ano do calendário tem um bingo (3x3, 5x5 ou 7x7) com seus objetivos, que se desdobram em metonas (mensais), metas (semanais) e metinhas (diárias). O bingo do ano seguinte pode ser criado a partir de 1º de dezembro. A casa central, **Dia a dia**, recebe as tarefas sem objetivo. Apagar bingo, objetivo ou item sempre pede confirmação.
 - **Tarefas**: data, horário opcional, duração (inclusive personalizada), tipo (tarefa, reunião, curso/workshop, consulta, evento social, prazo, viagem), categoria, repetição, presença física e marcação "quero muito fazer" ou "sem vontade". Tarefas **sem dia definido** entram sozinhas no primeiro dia com espaço e são remanejadas pelo app. Uma categoria pode ter um objetivo ligado: com ela selecionada, a tarefa nova já nasce nela e no objetivo.
 - **Bateria e carga do dia**: você define sua energia do dia (%) e as horas úteis por categoria; o app mostra quanto do dia está ocupado e remaneja as tarefas flexíveis para outros dias quando passa da conta.
 - **Hábitos e skincare**: trancados por enquanto ("em breve"); os dados que já existiam continuam guardados no celular.
+- **Menu inferior**: Dia, Início, +, Hábitos (trancado) e Categorias (trancado; Categorias fica no menu lateral).
 - **Google Agenda**: na tela da tarefa, o botão **Adicionar ao Google Agenda** abre o Google Agenda com o evento já preenchido. O envio é só do app para a agenda.
 - **Widget de calendário** (Android 12 ou mais recente): o mês inteiro à esquerda e, à direita, a data de hoje, um botão **+** para criar tarefa e os eventos do dia.
   - Hoje fica marcado; dias com compromisso que **exige presença física** ficam em amarelo.
   - Feriados têm um asterisco (*) e aniversários têm um chapeuzinho em cima do número.
   - Tocar em um dia abre o app naquele dia.
-  - Tema do widget (escuro, claro ou igual ao celular) em **Configurações**.
+  - O widget segue o tema do app (claro, escuro ou igual ao celular), escolhido em **Configurações** ou no menu lateral.
 
   Para adicionar: toque e segure na tela inicial, **Widgets**, procure **Control Tasks**.
 - **Aniversários e feriados**: cadastre os aniversários no menu lateral; os feriados do Brasil ou de Portugal (escolha em Configurações) são calculados sozinhos.
-- **Configurações**: tema do app (claro, escuro ou igual ao celular), tema do widget, país do calendário e **backup** (salvar e restaurar um arquivo com todos os dados).
+- **Configurações**: tema (claro, escuro ou igual ao celular, vale também para o widget), país do calendário e **backup** (salvar e restaurar um arquivo com todos os dados).
 - **Boas-vindas**: na primeira vez, o app pergunta o país (já vem marcado pelo celular), as horas úteis e o tema.
 - **Aviso de versão nova**: com internet, o app confere as Releases e mostra um aviso com o botão **Baixar** quando sai uma versão nova.
 - **Ajuda, Sobre e Nossa missão** no menu lateral.

@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet";
 import { Lock, Send } from "lucide-react";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { showLocked } from "../helpers/locked";
 import styles from "./info.module.css";
 
@@ -32,12 +32,12 @@ export default function MissaoPage() {
         <title>Nossa missão · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Equipe e propósito</p>
             <h1 className={styles.title}>Nossa missão</h1>
           </div>
-          <SideMenu />
         </header>
         {sections.map((s) => (
           <section key={s.title} className={styles.card}>

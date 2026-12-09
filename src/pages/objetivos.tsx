@@ -5,7 +5,7 @@ import { confirmAction } from "../components/ConfirmDialog";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
-import { SideMenu } from "../components/SideMenu";
+import { TopBar } from "../components/TopBar";
 import { EmojiPicker } from "../components/EmojiPicker";
 import { TemplatePicker } from "../components/TemplatePicker";
 import { useGoalsStore } from "../helpers/useGoalsStore";
@@ -177,12 +177,12 @@ export default function ObjetivosPage() {
         <title>Meus bingos · Control Tasks</title>
       </Helmet>
       <div className={styles.app}>
+        <TopBar />
         <header className={styles.headerRow}>
           <div>
             <p className={styles.eyebrow}>Do macro ao micro</p>
             <h1 className={styles.title}>Meus bingos</h1>
           </div>
-          <SideMenu />
         </header>
 
         <div className={styles.periods}>
