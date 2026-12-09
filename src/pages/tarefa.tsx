@@ -25,6 +25,7 @@ import type { Mood, Repeat, Task, TaskKind } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import { dateUtils } from "../helpers/dateUtils";
 import { googleCalendarLink, openExternal } from "../helpers/googleCalendarLink";
+import { goBackOr } from "../helpers/backButton";
 import styles from "./tarefa.module.css";
 
 const durations = [15, 30, 60, 90, 120, 180];
@@ -116,11 +117,17 @@ export default function TarefaPage() {
   const [done, setDone] = useState(!!editing?.done);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const goalOptions = g.goals.map((goal) => {
-    const period = g.periods.find((p) => p.id === goal.periodId);
-    return { id: goal.id, label: `${goal.emoji ? goal.emoji + " " : ""}${goal.title}${period ? " · " + period.name : ""}` };
-  });
-  const chosenGoal = goalId ?? goalOptions[0]?.id ?? null;
+  // Objetivos do bingo do ano da tarefa aparecem primeiro.
+  const eventYear = Number((floating ? dateUtils.today() : date).slice(0, 4));
+  const yearOf = (periodId: string) => g.periods.find((p) => p.id === periodId)?.year ?? 0;
+  const goalOptions = [...g.goals]
+    .sort((a, b) => Number(yearOf(b.periodId) === eventYear) - Number(yearOf(a.periodId) === eventYear))
+    .map((goal) => {
+      const period = g.periods.find((p) => p.id === goal.periodId);
+      return { id: goal.id, label: `${goal.emoji ? goal.emoji + " " : ""}${goal.title}${period ? " · " + period.name : ""}` };
+    });
+  // Sem objetivo escolhido: vai para o "Dia a dia" do bingo do ano da tarefa (ou do ano atual, se esse ano não tiver bingo).
+  const chosenGoal = goalId && g.goals.some((x) => x.id === goalId) ? goalId : g.dailyGoalFor(floating ? dateUtils.today() : date);
   const endTime = toHHMM(toMin(startTime) + duration);
 
   const pickCategory = (c: string) => {
@@ -129,11 +136,12 @@ export default function TarefaPage() {
     if (linked) setGoalId(linked);
   };
 
-  const close = (day: string) => navigate(`/calendario?dia=${day}`, { replace: true });
+  // Cancelar e Salvar voltam para a tela de onde a tarefa foi aberta.
+  const close = (day: string) => goBackOr(navigate, `/calendario?dia=${day}`);
 
   const save = () => {
     const name = title.trim();
-    if (!name || !chosenGoal) return;
+    if (!name) return;
     const data = {
       title: name,
       goalId: chosenGoal,
@@ -295,7 +303,7 @@ export default function TarefaPage() {
 
           <Row icon={<Target size={20} />} label="Objetivo">
             {goalOptions.length === 0 ? (
-              <p className={styles.hint}>Crie um bingo primeiro, pelo menu lateral, para ligar a tarefa a um objetivo.</p>
+              <p className={styles.hint}>Crie o bingo do ano (botão do troféu) para ligar a tarefa a um objetivo.</p>
             ) : (
               <div className={styles.pills}>
                 {goalOptions.map((o) => (
@@ -364,7 +372,7 @@ export default function TarefaPage() {
           Cancelar
         </button>
         <span className={styles.sep} />
-        <button type="button" className={`${styles.action} ${styles.actionMain}`} onClick={save} disabled={!title.trim() || !chosenGoal}>
+        <button type="button" className={`${styles.action} ${styles.actionMain}`} onClick={save} disabled={!title.trim()}>
           Salvar
         </button>
       </div>

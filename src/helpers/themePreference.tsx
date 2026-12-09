@@ -1,4 +1,4 @@
-import { switchToAutoMode, switchToDarkMode, switchToLightMode } from "./themeMode";
+import { switchToAutoMode, switchToDarkMode, switchToLightMode, syncSystemBars } from "./themeMode";
 import type { ThemeMode } from "./themeMode";
 
 const KEY = "control-tasks:theme:v1";
@@ -17,6 +17,17 @@ function restore() {
   } catch {
     // armazenamento indisponível: fica no tema padrão
   }
+  syncSystemBars();
+}
+
+function current(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "dark" || saved === "auto" || saved === "light") return saved;
+  } catch {
+    // sem escolha guardada
+  }
+  return "light";
 }
 
 function save(mode: ThemeMode) {
@@ -28,4 +39,4 @@ function save(mode: ThemeMode) {
   }
 }
 
-export const themePreference = { restore, save };
+export const themePreference = { restore, save, current };

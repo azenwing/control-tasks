@@ -5,10 +5,12 @@ import { GlobalContextProviders } from "./components/_globalContextProviders";
 import HomePage from "./pages/_index";
 import CalendarioPage from "./pages/calendario";
 import CategoriasPage from "./pages/categorias";
-import HabitosPage from "./pages/habitos";
-import SkincarePage from "./pages/habitos.skincare";
 import ObjetivosPage from "./pages/objetivos";
-import TemaPage from "./pages/tema";
+import ConfiguracoesPage from "./pages/configuracoes";
+import AjudaPage from "./pages/ajuda";
+import SobrePage from "./pages/sobre";
+import MissaoPage from "./pages/missao";
+import { UpdateNotice } from "./components/UpdateNotice";
 import AniversariosPage from "./pages/aniversarios";
 import HorasUteisPage from "./pages/horas-uteis";
 import TarefaPage from "./pages/tarefa";
@@ -19,14 +21,19 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <GlobalContextProviders>
         <div className="ct-shell">
+        <UpdateNotice />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/calendario" element={<CalendarioPage />} />
           <Route path="/categorias" element={<CategoriasPage />} />
-          <Route path="/habitos" element={<HabitosPage />} />
-          <Route path="/habitos/skincare" element={<SkincarePage />} />
+          {/* Hábitos trancados por enquanto (os dados continuam guardados no celular). */}
+          <Route path="/habitos/*" element={<Navigate to="/" replace />} />
           <Route path="/objetivos" element={<ObjetivosPage />} />
-          <Route path="/tema" element={<TemaPage />} />
+          <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+          <Route path="/tema" element={<Navigate to="/configuracoes" replace />} />
+          <Route path="/ajuda" element={<AjudaPage />} />
+          <Route path="/sobre" element={<SobrePage />} />
+          <Route path="/missao" element={<MissaoPage />} />
           <Route path="/aniversarios" element={<AniversariosPage />} />
           <Route path="/horas-uteis" element={<HorasUteisPage />} />
           <Route path="/tarefa" element={<TarefaPage />} />

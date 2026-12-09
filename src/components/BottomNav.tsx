@@ -1,14 +1,17 @@
-import { CalendarDays, Heart, ListChecks, Plus, Tags } from "lucide-react";
+import { CalendarDays, Heart, ListChecks, Lock, Plus, Tags } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTasksStore } from "../helpers/useTasksStore";
 import { useCategoryFilter } from "../helpers/useCategoryFilter";
 import { dateUtils } from "../helpers/dateUtils";
+import { showLocked } from "../helpers/locked";
+import { tx } from "../i18n";
 import styles from "./BottomNav.module.css";
 
 type Active = "hoje" | "calendario" | "habitos" | "categorias";
 type Props = { active?: Active };
 
-// Cápsula flutuante com o + no centro. Fica no fim da coluna do app (não cobre o conteúdo).
+// Cápsula com o + no centro, só com ícones: Dia | Início | + | Hábitos (trancado) | Categorias.
+// Fica no fim da coluna do app (não cobre o conteúdo).
 export function BottomNav({ active }: Props) {
   const navigate = useNavigate();
   const { categories } = useTasksStore();
@@ -20,25 +23,28 @@ export function BottomNav({ active }: Props) {
 
   return (
     <div className={styles.wrap}>
-      <nav className={styles.nav} aria-label="Navegação principal">
-        <Link to="/" className={cls("hoje")} aria-label="Início">
-          <CalendarDays size={22} />
-          <span>Início</span>
+      <nav className={styles.nav} aria-label={tx("nav.main")}>
+        <Link to={`/calendario?dia=${dateUtils.today()}`} className={cls("calendario")} aria-label={tx("nav.day")} title={tx("nav.day")}>
+          <ListChecks size={24} />
         </Link>
-        <Link to="/calendario" className={cls("calendario")} aria-label="Dia">
-          <ListChecks size={22} />
-          <span>Dia</span>
+        <Link to="/" className={cls("hoje")} aria-label={tx("nav.home")} title={tx("nav.home")}>
+          <CalendarDays size={24} />
         </Link>
-        <button type="button" className={styles.add} onClick={add} aria-label="Nova tarefa">
+        <button type="button" className={styles.add} onClick={add} aria-label={tx("nav.new")}>
           <Plus size={28} strokeWidth={2.5} />
         </button>
-        <Link to="/habitos" className={cls("habitos")} aria-label="Hábitos">
-          <Heart size={22} />
-          <span>Hábitos</span>
-        </Link>
-        <Link to="/categorias" className={cls("categorias")} aria-label="Categorias">
-          <Tags size={22} />
-          <span>Categorias</span>
+        <button
+          type="button"
+          className={`${styles.item} ${styles.itemLocked}`}
+          onClick={() => showLocked(tx("menu.habits"))}
+          aria-label={tx("nav.habits")}
+          title={tx("nav.habits")}
+        >
+          <Heart size={24} />
+          <Lock size={11} className={styles.lockBadge} />
+        </button>
+        <Link to="/categorias" className={cls("categorias")} aria-label={tx("nav.categories")} title={tx("nav.categories")}>
+          <Tags size={24} />
         </Link>
       </nav>
     </div>

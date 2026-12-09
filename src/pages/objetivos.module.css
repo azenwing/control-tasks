@@ -277,3 +277,18 @@
   border-radius: var(--radius-full);
   transition: width var(--animation-duration-slow) ease;
 }
+
+.deleteBingo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--spacing-2) 0;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}

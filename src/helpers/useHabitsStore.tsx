@@ -4,7 +4,7 @@ import { dateUtils } from "./dateUtils";
 
 export type HabitMoment = "manha" | "dia" | "noite";
 
-// Todo hábito alimenta a casa extra do bingo (Vida pessoal).
+// Todo hábito alimenta a casa extra do bingo (Dia a dia).
 export type Habit = {
   id: string;
   title: string;

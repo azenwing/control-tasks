@@ -1,7 +1,9 @@
 .app {
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--spacing-6) var(--spacing-4) 6rem;
+  box-sizing: border-box;
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-6);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
@@ -70,7 +72,7 @@
 }
 
 .optionOn {
-  border-color: var(--primary);
+  border-color: var(--brand);
   background: var(--muted);
 }
 
@@ -80,6 +82,7 @@
 
 .text {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -117,4 +120,43 @@
 .swatchHex {
   font-size: 0.6rem;
   color: var(--muted-foreground);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.actionBtn {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 2.9rem;
+  padding: 0 var(--spacing-4);
+  border: 2px solid var(--brand);
+  border-radius: var(--radius-full);
+  background: var(--brand);
+  color: var(--brand-foreground);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionGhost {
+  background: transparent;
+  color: var(--brand);
+}
+
+.hiddenFile {
+  display: none;
 }

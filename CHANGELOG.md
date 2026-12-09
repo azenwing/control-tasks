@@ -1,6 +1,26 @@
 # Changelog
 
-## 0.1.9 (ainda não publicada)
+## 0.1.10 (ainda não publicada)
+- Tema novo inspirado na personagem: azul #0B4DA2, vermelho #C8211B, creme e amarelo; o modo escuro ficou azul-marinho. O widget acompanha (dias presenciais em amarelo).
+- A barra de status do celular (hora, notificações, bateria) fica sempre visível, com os ícones legíveis no claro e no escuro.
+- O botão voltar do Android volta para a tela anterior (ou fecha o menu ou o aviso aberto); na primeira tela, sai do app.
+- Aviso dentro do app quando sai uma versão nova, com botão Baixar (só com internet).
+- Menu inferior só com ícones, na ordem Dia, Início, +, Hábitos e Categorias.
+- Hábitos trancados por enquanto (cadeado e "em breve"); os dados de hábitos continuam guardados. O bloco de hábitos saiu do Início.
+- Tela Dia nova: sem o calendário do mês, abre em hoje (ou no dia tocado), setas para trocar de dia e tarefas em cartões com a duração em destaque e o tipo do evento num selo. Barra superior com menu, bateria, moedas e perfil (trancados, em breve), horas úteis e bingos.
+- Menu lateral em grupos: Planejar (Hábitos, Categorias, Aniversários e feriados), Ajuda, Sobre e Nossa missão, Configurações e, por último, o botão Modo escuro / Modo claro. Bingos e Horas úteis ficam só nos botões do topo.
+- Configurações (no lugar de Tema): tema do app, tema do widget, país do calendário e backup.
+- Backup: salvar um arquivo com todos os dados e restaurar depois (com confirmação).
+- Feriados de Portugal: escolha Brasil ou Portugal em Configurações.
+- Boas-vindas na primeira vez: país (já marcado pelo celular), horas úteis por categoria e tema.
+- Bingos só de 1 ano, presos ao ano do calendário: o do ano seguinte pode ser criado a partir de 1º de dezembro. Bingo pode ser apagado, com confirmação. Bingos de 5 e 10 anos que já existiam continuam aparecendo.
+- A casa central do bingo agora se chama "Dia a dia" e recebe automaticamente as tarefas sem objetivo, no bingo do ano da tarefa (ou do ano atual, se esse ano ainda não tiver bingo).
+- Confirmação antes de apagar objetivos, itens do bingo e tarefas na tela Dia.
+- Tela de novo/editar evento mais proporcional ao celular (textos, espaçamentos e margens). Cancelar e Salvar voltam para a tela de onde você veio.
+- Telas novas: Ajuda, Sobre (versão instalada e novidades) e Nossa missão.
+- Tipo "Tarefa" com o ícone 📝 (o ✅ parecia tarefa feita).
+
+## 0.1.9
 - Criar e editar evento abre uma tela cheia própria (no estilo da agenda do celular), com barra Cancelar | Salvar; tocar na tarefa do calendário também abre a edição.
 - O + do widget abre direto a tela de novo evento.
 - Nova tela inicial: mês em semanas com os cartões das tarefas de cada dia (emoji, título, horário; feitas ficam riscadas), carga de horas por dia e hoje em destaque.

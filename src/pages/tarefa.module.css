@@ -1,22 +1,29 @@
+/* Tela flexível: ocupa a largura do celular (até 560px) e se adapta a telas pequenas. */
 .screen {
+  width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: var(--spacing-6) var(--spacing-3) var(--spacing-6);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-4) var(--spacing-3) var(--spacing-4);
   font-family: var(--font-family-base);
   color: var(--foreground);
 }
 
 .heading {
-  margin: var(--spacing-4) var(--spacing-3) var(--spacing-4);
+  margin: var(--spacing-3) var(--spacing-3) var(--spacing-4);
   font-family: var(--font-family-display);
-  font-size: 1.8rem;
+  font-size: clamp(1.4rem, 6vw, 1.75rem);
   font-weight: 700;
+  line-height: 1.15;
 }
 
 .card {
+  min-width: 0;
   background: var(--card);
-  border-radius: 28px;
-  padding: var(--spacing-2) var(--spacing-5);
+  border-radius: 26px;
+  padding: var(--spacing-1) clamp(var(--spacing-3), 4.5vw, var(--spacing-5));
   box-shadow: var(--shadow-md);
 }
 
@@ -24,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  padding: var(--spacing-4) 0;
+  padding: var(--spacing-3) 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -35,7 +42,7 @@
   background: transparent;
   color: var(--foreground);
   font-family: inherit;
-  font-size: 1.5rem;
+  font-size: clamp(1.15rem, 5vw, 1.35rem);
   outline: none;
 }
 
@@ -51,7 +58,7 @@
 }
 
 .row {
-  padding: var(--spacing-4) 0;
+  padding: var(--spacing-3) 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -62,8 +69,8 @@
 .rowHead {
   display: flex;
   align-items: center;
-  gap: var(--spacing-4);
-  min-height: 2rem;
+  gap: var(--spacing-3);
+  min-height: 2.25rem;
 }
 
 .rowIcon {
@@ -75,12 +82,14 @@
 .rowLabel {
   flex: 1;
   min-width: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
+  line-height: 1.3;
 }
 
 .rowBody {
-  margin-top: var(--spacing-3);
-  padding-left: calc(20px + var(--spacing-4));
+  margin-top: var(--spacing-2);
+  padding-left: calc(20px + var(--spacing-3));
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
@@ -99,7 +108,7 @@
 }
 
 .switchOn {
-  background: var(--primary);
+  background: var(--brand);
 }
 
 .knob {
@@ -127,6 +136,7 @@
 
 .whenCol {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -135,7 +145,8 @@
 
 .whenDate {
   position: relative;
-  font-size: 1.15rem;
+  font-size: 1rem;
+  white-space: nowrap;
   text-transform: lowercase;
   cursor: pointer;
 }
@@ -154,9 +165,10 @@
   background: transparent;
   color: var(--foreground);
   font-family: inherit;
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   text-align: center;
   color-scheme: light dark;
+  max-width: 100%;
 }
 
 .arrow {
@@ -181,14 +193,19 @@
   border-radius: var(--radius-full);
   padding: var(--spacing-1) var(--spacing-3);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  min-height: 2rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .pillOn {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-foreground);
   font-weight: 700;
 }
 
@@ -255,9 +272,9 @@
   align-self: center;
   display: flex;
   align-items: center;
-  margin: var(--spacing-2) auto calc(var(--spacing-4) + env(safe-area-inset-bottom, 0px));
-  padding: var(--spacing-3) var(--spacing-6);
-  gap: var(--spacing-5);
+  margin: var(--spacing-2) auto calc(var(--spacing-4) + var(--ct-safe-bottom));
+  padding: var(--spacing-2) var(--spacing-5);
+  gap: var(--spacing-4);
   border-radius: 999px;
   background: color-mix(in srgb, var(--foreground) 88%, var(--background));
   color: var(--background);
@@ -270,10 +287,11 @@
   background: transparent;
   color: inherit;
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
-  padding: var(--spacing-1) var(--spacing-2);
+  min-height: 2.6rem;
+  padding: var(--spacing-1) var(--spacing-3);
 }
 
 .action:disabled {

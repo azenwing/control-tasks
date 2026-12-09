@@ -8,7 +8,7 @@ export type Repeat = { every: number; unit: "dia" | "semana" | "mes" };
 
 export type TaskKind = "tarefa" | "reuniao" | "curso" | "consulta" | "evento" | "prazo" | "viagem" | "outro";
 export const taskKinds: { value: TaskKind; label: string; emoji: string }[] = [
-  { value: "tarefa", label: "Tarefa", emoji: "✅" },
+  { value: "tarefa", label: "Tarefa", emoji: "📝" },
   { value: "reuniao", label: "Reunião", emoji: "👥" },
   { value: "curso", label: "Curso / workshop", emoji: "🎓" },
   { value: "consulta", label: "Consulta", emoji: "🩺" },
@@ -64,7 +64,8 @@ function findSlot(tasks: Task[], from: string, hours: number, category: string, 
   return from;
 }
 
-const defaultColors = ["#ff0000", "#ff5d35", "#ccff00", "#808080", "#000000"];
+// Cores automáticas para categorias sem cor escolhida (paleta do tema).
+const defaultColors = ["#c8211b", "#0b4da2", "#f2c230", "#ff5d35", "#808080"];
 
 const KEY = "control-tasks:tasks:v1";
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;

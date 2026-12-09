@@ -7,6 +7,7 @@ import { holidaysOf } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
 import { updateIosWidget } from "../helpers/iosWidgetData";
 import { useWidgetTheme } from "../helpers/widgetTheme";
+import { useCountry } from "../helpers/country";
 
 const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> }>("FlootWidgets");
 
@@ -15,6 +16,7 @@ export function WidgetSync() {
   const { tasks, reflowFloating, colorOf } = useTasksStore();
   const { widgetTheme } = useWidgetTheme();
   const { birthdays } = useBirthdaysStore();
+  const { country } = useCountry();
   const navigate = useNavigate();
 
   // Tarefas sem dia que ficaram para trás são reencaixadas ao abrir o app (e a cada hora, se ele ficar aberto).
@@ -56,7 +58,7 @@ export function WidgetSync() {
     const presencialDates = Array.from(
       new Set(tasks.filter((x) => x.presencial && !x.done && x.date >= from && x.date <= to).map((x) => x.date))
     );
-    const holidays = [...holidaysOf(year), ...holidaysOf(year + 1)].map((h) => h.date);
+    const holidays = [...holidaysOf(year, country), ...holidaysOf(year + 1, country)].map((h) => h.date);
     const events = tasks
       .filter((x) => x.date === today && !x.done)
       .sort((a, b) => (a.startTime ?? "99:99").localeCompare(b.startTime ?? "99:99"))
@@ -74,7 +76,7 @@ export function WidgetSync() {
       "calendario"
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasks, birthdays, widgetTheme]);
+  }, [tasks, birthdays, widgetTheme, country]);
 
   return null;
 }

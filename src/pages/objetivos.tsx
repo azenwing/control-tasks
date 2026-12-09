@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
 import { Check, Pencil, Plus, Trash2, Sparkles } from "lucide-react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { BottomNav } from "../components/BottomNav";
@@ -11,7 +12,8 @@ import { useGoalsStore } from "../helpers/useGoalsStore";
 import { useHabitsStore } from "../helpers/useHabitsStore";
 import { vidaPersonal } from "../helpers/vidaPersonal";
 import { dateUtils } from "../helpers/dateUtils";
-import type { BingoSize, Item, Level, PeriodKind } from "../helpers/useGoalsStore";
+import { DAILY_GOAL_NAME } from "../helpers/useGoalsStore";
+import type { BingoSize, Item, Level, Period, PeriodKind } from "../helpers/useGoalsStore";
 import styles from "./objetivos.module.css";
 
 const levelLabel: Record<Level, string> = {
@@ -37,8 +39,8 @@ export default function ObjetivosPage() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newPeriod, setNewPeriod] = useState(false);
-  const [pName, setPName] = useState("");
-  const [pKind, setPKind] = useState<PeriodKind>("ano");
+  const available = s.yearsAvailable();
+  const [pYear, setPYear] = useState<number | null>(null);
   const [pSize, setPSize] = useState<BingoSize>(5);
   const [addingGoal, setAddingGoal] = useState(false);
   const [goalDraft, setGoalDraft] = useState("");
@@ -72,6 +74,33 @@ export default function ObjetivosPage() {
   const everyGoal = vida ? [...goals, vida] : goals;
   const selected = everyGoal.find((g) => g.id === selectedId) ?? goals[0] ?? vida ?? null;
   const isVida = selected?.kind === "vida";
+
+  // Apagar sempre pede confirmação.
+  const deleteBingo = async (p: Period) => {
+    const ok = await confirmAction({
+      title: `Apagar o bingo ${p.name} e todos os objetivos dele?`,
+      message: "As tarefas da agenda continuam, só perdem o objetivo ligado. Não dá para desfazer.",
+    });
+    if (ok) {
+      s.removePeriod(p.id);
+      setSelectedId(null);
+    }
+  };
+  const deleteGoal = async (id: string, title: string) => {
+    const ok = await confirmAction({ title: `Apagar o objetivo "${title}"?`, message: "Metonas, metas e metinhas dele também saem. Não dá para desfazer." });
+    if (ok) {
+      s.removeGoal(id);
+      setSelectedId(null);
+    }
+  };
+  const deleteItem = async (it: Item) => {
+    const hasKids = s.items.some((i) => i.parentId === it.id);
+    const ok = await confirmAction({
+      title: `Apagar "${it.title}"?`,
+      message: hasKids ? "Os itens dentro dele também saem. Não dá para desfazer." : "Não dá para desfazer.",
+    });
+    if (ok) s.removeItem(it.id);
+  };
 
   const submitDraft = (goalId: string, parent: Item | null) => {
     const t = draft.trim();
@@ -129,7 +158,7 @@ export default function ObjetivosPage() {
               <button type="button" aria-label="Editar" className={styles.iconBtn} onClick={() => { setEditingItem(it.id); setItemTitle(it.title); }}>
                 <Pencil size={15} />
               </button>
-              <button type="button" aria-label="Excluir" className={styles.iconBtn} onClick={() => s.removeItem(it.id)}>
+              <button type="button" aria-label="Excluir" className={styles.iconBtn} onClick={() => deleteItem(it)}>
                 <Trash2 size={15} />
               </button>
             </div>
@@ -164,7 +193,7 @@ export default function ObjetivosPage() {
               className={`${styles.pill} ${period?.id === p.id ? styles.pillActive : ""}`}
               onClick={() => { s.setActivePeriod(p.id); setSelectedId(null); }}
             >
-              {p.name} · {kindLabel[p.kind]}
+              {p.year ? p.name : `${p.name} · ${kindLabel[p.kind]}`}
             </button>
           ))}
           <button type="button" className={styles.pill} onClick={() => setNewPeriod((v) => !v)}>
@@ -172,13 +201,22 @@ export default function ObjetivosPage() {
           </button>
         </div>
 
-        {(newPeriod || s.periods.length === 0) && (
+        {(newPeriod || s.periods.length === 0) && available.length === 0 && (
           <section className={styles.card}>
-            <Input value={pName} placeholder="Nome do período (ex.: 2027)" onChange={(e) => setPName(e.target.value)} />
+            <p className={styles.hint}>
+              Cada bingo é de um ano do calendário. O de {new Date().getFullYear()} já existe; o de {new Date().getFullYear() + 1} pode ser
+              criado a partir de 1º de dezembro.
+            </p>
+          </section>
+        )}
+
+        {(newPeriod || s.periods.length === 0) && available.length > 0 && (
+          <section className={styles.card}>
+            <p className={styles.hint}>Bingo de 1 ano, preso ao ano do calendário.</p>
             <div className={styles.row}>
-              {(Object.keys(kindLabel) as PeriodKind[]).map((k) => (
-                <button key={k} type="button" className={`${styles.pill} ${pKind === k ? styles.pillActive : ""}`} onClick={() => setPKind(k)}>
-                  {kindLabel[k]}
+              {available.map((y) => (
+                <button key={y} type="button" className={`${styles.pill} ${(pYear ?? available[0]) === y ? styles.pillActive : ""}`} onClick={() => setPYear(y)}>
+                  {y}
                 </button>
               ))}
             </div>
@@ -191,14 +229,14 @@ export default function ObjetivosPage() {
             </div>
             <Button
               onClick={() => {
-                if (!pName.trim()) return;
-                s.addPeriod(pName.trim(), pKind, pSize);
-                setPName("");
-                setNewPeriod(false);
-                setSelectedId(null);
+                if (s.addYearBingo(pYear ?? available[0], pSize)) {
+                  setPYear(null);
+                  setNewPeriod(false);
+                  setSelectedId(null);
+                }
               }}
             >
-              Criar bingo
+              Criar bingo {pYear ?? available[0]}
             </Button>
           </section>
         )}
@@ -227,7 +265,7 @@ export default function ObjetivosPage() {
                         className={`${styles.cellCenter} ${vida && selected?.id === vida.id ? styles.cellSel : ""}`}
                         onClick={() => vida && setSelectedId(vida.id)}
                       >
-                        <span>Vida pessoal</span>
+                        <span>{vida?.title ?? DAILY_GOAL_NAME}</span>
                         <strong>{vidaPct}%</strong>
                       </button>
                     );
@@ -288,7 +326,12 @@ export default function ObjetivosPage() {
                 </Button>
               )}
               {goals.length > slots && <p className={styles.hint}>Há mais objetivos do que casas. Aumente o bingo para ver todos.</p>}
-              <p className={styles.hint}>A casa central é a Vida pessoal e vale só pela porcentagem, no último dia do período.</p>
+              <p className={styles.hint}>
+                A casa central é o {DAILY_GOAL_NAME}: recebe as tarefas sem objetivo e vale só pela porcentagem, no último dia do ano.
+              </p>
+              <button type="button" className={styles.deleteBingo} onClick={() => deleteBingo(period)}>
+                <Trash2 size={15} /> Apagar bingo {period.name}
+              </button>
             </section>
 
             {selected && (
@@ -304,7 +347,7 @@ export default function ObjetivosPage() {
                     <Pencil size={16} />
                   </button>
                   {!isVida && (
-                    <button type="button" aria-label="Excluir objetivo" className={styles.iconBtn} onClick={() => { s.removeGoal(selected.id); setSelectedId(null); }}>
+                    <button type="button" aria-label="Excluir objetivo" className={styles.iconBtn} onClick={() => deleteGoal(selected.id, selected.title)}>
                       <Trash2 size={16} />
                     </button>
                   )}

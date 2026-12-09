@@ -2,10 +2,14 @@ import { useSyncExternalStore } from "react";
 
 export type Level = "metona" | "meta" | "metinha";
 export type PeriodKind = "ano" | "5anos" | "10anos";
-// Lado da grade. Só grades ímpares têm casa central: 3x3 (8 objetivos), 5x5 (24) ou 7x7 (48). O centro é sempre a "Vida pessoal".
+// Lado da grade. Só grades ímpares têm casa central: 3x3 (8 objetivos), 5x5 (24) ou 7x7 (48). O centro é sempre o "Dia a dia".
 export type BingoSize = 3 | 5 | 7;
 
-export type Period = { id: string; name: string; kind: PeriodKind; bingoSize: BingoSize };
+// Bingos novos são sempre de 1 ano e presos ao ano do calendário (year). Os de 5 e 10 anos antigos continuam guardados.
+export type Period = { id: string; name: string; kind: PeriodKind; bingoSize: BingoSize; year?: number };
+
+/** Nome da casa central (antes "Vida pessoal"): recebe as tarefas sem objetivo. */
+export const DAILY_GOAL_NAME = "Dia a dia";
 export type Goal = { id: string; periodId: string; title: string; kind: "normal" | "vida"; emoji?: string | null };
 // dueDate, durationMin, googleEventId ficam prontos para a futura integração com o Google Agenda.
 export type Item = {
@@ -36,11 +40,11 @@ function seed(): State {
   ): Item => ({ id, goalId, parentId, level, title, done, dueDate: null, durationMin: null, googleEventId: null });
   return {
     activePeriodId: p,
-    periods: [{ id: p, name: "2027", kind: "ano", bingoSize: 5 }],
+    periods: [{ id: p, name: String(new Date().getFullYear()), kind: "ano", bingoSize: 5, year: new Date().getFullYear() }],
     goals: [
       { id: g1, periodId: p, title: "Emagrecer 10 kg de gordura", kind: "normal" },
       { id: g2, periodId: p, title: "Aumentar o faturamento do ano", kind: "normal" },
-      { id: "g-vida", periodId: p, title: "Vida pessoal", kind: "vida" },
+      { id: "g-vida", periodId: p, title: DAILY_GOAL_NAME, kind: "vida" },
     ],
     items: [
       mk("i1", g1, null, "metona", "Perder 1 kg de gordura no mês"),
@@ -53,17 +57,32 @@ function seed(): State {
   };
 }
 
+// Migração suave: bingos de 1 ano ganham o ano (pelo nome, se for um ano; senão o ano atual)
+// e a casa "Vida pessoal" passa a se chamar "Dia a dia". Nada é apagado.
+function migrate(s: State): State {
+  const thisYear = new Date().getFullYear();
+  return {
+    ...s,
+    periods: s.periods.map((p) => {
+      if (p.kind !== "ano" || typeof p.year === "number") return p;
+      const m = /^\s*(\d{4})\s*$/.exec(p.name);
+      return { ...p, year: m ? Number(m[1]) : thisYear };
+    }),
+    goals: s.goals.map((g) => (g.kind === "vida" && g.title === "Vida pessoal" ? { ...g, title: DAILY_GOAL_NAME } : g)),
+  };
+}
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as State;
+    if (raw) return migrate(JSON.parse(raw) as State);
     const old = localStorage.getItem(OLD_KEY);
     if (old) {
       const parsed = JSON.parse(old) as State;
-      return {
+      return migrate({
         ...parsed,
         periods: parsed.periods.map((p) => ({ ...p, bingoSize: (Number(p.bingoSize) === 9 ? 3 : 5) as BingoSize })),
-      };
+      });
     }
   } catch {
     // armazenamento vazio ou indisponível: começa do zero
@@ -90,6 +109,22 @@ const subscribe = (l: () => void) => {
 };
 const getState = () => state;
 
+/** Anos em que dá para criar bingo agora: o ano atual e, a partir de 1º de dezembro, o próximo (se ainda não existirem). */
+export function yearsAvailable(s: State, now = new Date()): number[] {
+  const y = now.getFullYear();
+  const options = now.getMonth() === 11 ? [y, y + 1] : [y];
+  return options.filter((year) => !s.periods.some((p) => p.year === year));
+}
+
+/** Casa "Dia a dia" que recebe uma tarefa sem objetivo: a do bingo do ano da tarefa; sem bingo nesse ano, a do ano atual. */
+export function dailyGoalFor(s: State, dateIso: string): string | null {
+  const vidaOf = (year: number) => {
+    const p = s.periods.find((x) => x.year === year);
+    return p ? s.goals.find((g) => g.periodId === p.id && g.kind === "vida")?.id ?? null : null;
+  };
+  return vidaOf(Number(dateIso.slice(0, 4))) ?? vidaOf(new Date().getFullYear());
+}
+
 const nextLevel: Record<Level, Level | null> = { metona: "meta", meta: "metinha", metinha: null };
 
 function descendants(items: Item[], id: string): string[] {
@@ -99,14 +134,17 @@ function descendants(items: Item[], id: string): string[] {
 
 const actions = {
   setActivePeriod: (id: string) => commit({ ...state, activePeriodId: id }),
-  addPeriod: (name: string, kind: PeriodKind, bingoSize: BingoSize) => {
+  /** Cria o bingo de um ano. Só um bingo por ano, e só nos anos que yearsAvailable() libera. */
+  addYearBingo: (year: number, bingoSize: BingoSize): boolean => {
+    if (!yearsAvailable(state).includes(year)) return false;
     const id = uid();
     commit({
       ...state,
       activePeriodId: id,
-      periods: [...state.periods, { id, name, kind, bingoSize }],
-      goals: [...state.goals, { id: uid(), periodId: id, title: "Vida pessoal", kind: "vida" }],
+      periods: [...state.periods, { id, name: String(year), kind: "ano", bingoSize, year }],
+      goals: [...state.goals, { id: uid(), periodId: id, title: DAILY_GOAL_NAME, kind: "vida" }],
     });
+    return true;
   },
   setBingoSize: (periodId: string, bingoSize: BingoSize) =>
     commit({ ...state, periods: state.periods.map((p) => (p.id === periodId ? { ...p, bingoSize } : p)) }),
@@ -156,5 +194,10 @@ const actions = {
 
 export function useGoalsStore() {
   const s = useSyncExternalStore(subscribe, getState, getState);
-  return { ...s, ...actions };
+  return {
+    ...s,
+    ...actions,
+    yearsAvailable: () => yearsAvailable(s),
+    dailyGoalFor: (dateIso: string) => dailyGoalFor(s, dateIso),
+  };
 }

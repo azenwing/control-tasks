@@ -5,7 +5,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { BarChart3, Battery, ChevronLeft, ChevronRight, MapPin, Trophy, Undo2, Wand2, X } from "lucide-react";
 import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
-import { HomeHabits } from "../components/HomeHabits";
 import { useWorkHours } from "../helpers/useWorkHours";
 import { useBattery } from "../helpers/useBattery";
 import { kindOf, useTasksStore } from "../helpers/useTasksStore";
@@ -14,6 +13,7 @@ import { useCategoryFilter } from "../helpers/useCategoryFilter";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidayOn } from "../helpers/holidays";
 import { dateUtils } from "../helpers/dateUtils";
+import { useCountry } from "../helpers/country";
 import styles from "./_index.module.css";
 
 const batteryPresets = [20, 40, 60, 80, 100];
@@ -46,6 +46,7 @@ export default function HomePage() {
   const t = useTasksStore();
   const wh = useWorkHours(t.categories);
   const b = useBirthdaysStore();
+  useCountry(); // redesenha os feriados se o país mudar
   const { filter, setFilter } = useCategoryFilter(t.categories);
 
   const today = dateUtils.today();
@@ -292,7 +293,6 @@ export default function HomePage() {
           ))}
         </div>
 
-        <HomeHabits />
       </div>
 
       <BottomNav active="hoje" />

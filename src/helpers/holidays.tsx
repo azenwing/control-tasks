@@ -1,4 +1,6 @@
 import { dateUtils } from "./dateUtils";
+import { countryNow } from "./country";
+import type { Country } from "./country";
 
 // Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher).
 function easter(year: number): string {
@@ -20,28 +22,50 @@ function easter(year: number): string {
 }
 
 // Feriados nacionais do Brasil, mais Carnaval e Corpus Christi (pontos facultativos muito comuns).
-export function holidaysOf(year: number): { date: string; name: string }[] {
-  const fixed: [string, string][] = [
-    ["01-01", "Confraternização Universal"],
-    ["04-21", "Tiradentes"],
-    ["05-01", "Dia do Trabalho"],
-    ["09-07", "Independência"],
-    ["10-12", "Nossa Senhora Aparecida"],
-    ["11-02", "Finados"],
-    ["11-15", "Proclamação da República"],
-    ["11-20", "Consciência Negra"],
-    ["12-25", "Natal"],
-  ];
+function brazil(year: number): [string, string][] {
   const p = easter(year);
-  const movable: [string, string][] = [
+  return [
+    [`${year}-01-01`, "Confraternização Universal"],
+    [`${year}-04-21`, "Tiradentes"],
+    [`${year}-05-01`, "Dia do Trabalho"],
+    [`${year}-09-07`, "Independência"],
+    [`${year}-10-12`, "Nossa Senhora Aparecida"],
+    [`${year}-11-02`, "Finados"],
+    [`${year}-11-15`, "Proclamação da República"],
+    [`${year}-11-20`, "Consciência Negra"],
+    [`${year}-12-25`, "Natal"],
     [dateUtils.addDays(p, -48), "Carnaval"],
     [dateUtils.addDays(p, -47), "Carnaval"],
     [dateUtils.addDays(p, -2), "Sexta-feira Santa"],
     [dateUtils.addDays(p, 60), "Corpus Christi"],
   ];
-  return [...fixed.map(([md, name]) => ({ date: `${year}-${md}`, name })), ...movable.map(([date, name]) => ({ date, name }))].sort(
-    (a, b) => a.date.localeCompare(b.date)
-  );
+}
+
+// Feriados nacionais de Portugal, mais o Carnaval (tolerância muito comum).
+function portugal(year: number): [string, string][] {
+  const p = easter(year);
+  return [
+    [`${year}-01-01`, "Ano Novo"],
+    [`${year}-04-25`, "Dia da Liberdade"],
+    [`${year}-05-01`, "Dia do Trabalhador"],
+    [`${year}-06-10`, "Dia de Portugal"],
+    [`${year}-08-15`, "Assunção de Nossa Senhora"],
+    [`${year}-10-05`, "Implantação da República"],
+    [`${year}-11-01`, "Todos os Santos"],
+    [`${year}-12-01`, "Restauração da Independência"],
+    [`${year}-12-08`, "Imaculada Conceição"],
+    [`${year}-12-25`, "Natal"],
+    [dateUtils.addDays(p, -47), "Carnaval"],
+    [dateUtils.addDays(p, -2), "Sexta-feira Santa"],
+    [p, "Páscoa"],
+    [dateUtils.addDays(p, 60), "Corpus Christi"],
+  ];
+}
+
+/** Feriados do ano no país escolhido em Configurações (padrão: Brasil). */
+export function holidaysOf(year: number, country: Country = countryNow()): { date: string; name: string }[] {
+  const list = country === "PT" ? portugal(year) : brazil(year);
+  return list.map(([date, name]) => ({ date, name })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function holidayOn(iso: string): string | null {

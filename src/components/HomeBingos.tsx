@@ -51,8 +51,8 @@ export function HomeBingos() {
               {Array.from({ length: total }).map((_, idx) => {
                 if (idx === center) {
                   return (
-                    <div key={idx} className={styles.center} title="Vida pessoal">
-                      <span className={styles.clamp}>Vida pessoal</span>
+                    <div key={idx} className={styles.center} title="Dia a dia">
+                      <span className={styles.clamp}>Dia a dia</span>
                       <strong>{vidaPct}%</strong>
                     </div>
                   );

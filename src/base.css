@@ -14,6 +14,7 @@
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
   --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
   --spacing-6: 1.5rem;
   --spacing-8: 2rem;
   --spacing-12: 3rem;
@@ -21,48 +22,51 @@
   --spacing-20: 5rem;
 }
 
-/* Paleta: preto #000000, vermelho #FF0000, cinza claro #E6E6E6, verde-limão #CCFF00, laranja #FF5D35.
-   Os tons de cinza intermediários só servem de apoio para cartões, bordas e textos secundários. */
+/* Paleta (inspirada na personagem): azul #0B4DA2, vermelho #C8211B (ação), creme #F4F1EA,
+   amarelo #F2C230 (progresso/destaque) e laranja #FF5D35 (sobrecarga/atenção).
+   Para ajustar o tema, basta mudar as variáveis abaixo (claro em :root, escuro em .dark). */
 :root {
-  --background: #e6e6e6;
-  --foreground: #000000;
-  --surface: #dadada;
-  --surface-foreground: #000000;
-  --sidebar: #dadada;
-  --sidebar-foreground: #000000;
-  --card: #f3f3f3;
-  --card-foreground: #000000;
-  --popup: #f3f3f3;
-  --popup-foreground: #000000;
-  --primary: #ff0000;
-  --primary-foreground: #000000;
-  --secondary: #d2d2d2;
-  --secondary-foreground: #000000;
-  --accent: #ccff00;
-  --accent-foreground: #000000;
-  --muted: #d2d2d2;
-  --muted-foreground: #4a4a4a;
-  --success: #ccff00;
-  --success-foreground: #000000;
+  --brand: #0b4da2;
+  --brand-foreground: #ffffff;
+  --background: #f4f1ea;
+  --foreground: #10182b;
+  --surface: #e9e4d8;
+  --surface-foreground: #10182b;
+  --sidebar: #f4f1ea;
+  --sidebar-foreground: #10182b;
+  --card: #fffdf8;
+  --card-foreground: #10182b;
+  --popup: #fffdf8;
+  --popup-foreground: #10182b;
+  --primary: #c8211b;
+  --primary-foreground: #ffffff;
+  --secondary: #e3ddd0;
+  --secondary-foreground: #10182b;
+  --accent: #f2c230;
+  --accent-foreground: #10182b;
+  --muted: #e3ddd0;
+  --muted-foreground: #5a6070;
+  --success: #f2c230;
+  --success-foreground: #10182b;
   --error: #ff5d35;
-  --error-foreground: #000000;
+  --error-foreground: #10182b;
   --warning: #ff5d35;
-  --warning-foreground: #000000;
-  --info: #000000;
-  --info-foreground: #e6e6e6;
-  --info-hover: #262626;
-  --info-active: #404040;
-  --border: #bdbdbd;
+  --warning-foreground: #10182b;
+  --info: #0b4da2;
+  --info-foreground: #ffffff;
+  --info-hover: #0a4390;
+  --info-active: #083a7d;
+  --border: #d6cfc0;
 
   --font-family-base: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-family-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-family-cursive: 'Bricolage Grotesque', system-ui, sans-serif;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.2);
-  --shadow-focus: 0 0 0 3px rgba(255, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(16, 24, 43, 0.1);
+  --shadow-md: 0 4px 14px rgba(16, 24, 43, 0.12);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 43, 0.2);
+  --shadow-focus: 0 0 0 3px rgba(11, 77, 162, 0.4);
 
   --radius-sm: 0.5rem;
   --radius: 0.875rem;
@@ -74,49 +78,55 @@
   --animation-duration-normal: 220ms;
   --animation-duration-slow: 420ms;
 
-  --chart-color-1: #ff0000;
-  --chart-color-2: #ccff00;
-  --chart-color-3: #ff5d35;
-  --chart-color-4: #000000;
+  --chart-color-1: #0b4da2;
+  --chart-color-2: #f2c230;
+  --chart-color-3: #c8211b;
+  --chart-color-4: #ff5d35;
   --chart-color-5: #8a8a8a;
+
+  /* Barra de status do celular (o Android informa a altura; no navegador vale 0). */
+  --ct-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --ct-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #e6e6e6;
-  --surface: #141414;
-  --surface-foreground: #e6e6e6;
-  --sidebar: #141414;
-  --sidebar-foreground: #e6e6e6;
-  --card: #141414;
-  --card-foreground: #e6e6e6;
-  --popup: #1c1c1c;
-  --popup-foreground: #e6e6e6;
-  --primary: #ff0000;
-  --primary-foreground: #000000;
-  --secondary: #262626;
-  --secondary-foreground: #e6e6e6;
-  --accent: #ccff00;
-  --accent-foreground: #000000;
-  --muted: #262626;
-  --muted-foreground: #a6a6a6;
-  --success: #ccff00;
-  --success-foreground: #000000;
+  --brand: #3d7fd6;
+  --brand-foreground: #ffffff;
+  --background: #0a1630;
+  --foreground: #f4f1ea;
+  --surface: #111f3f;
+  --surface-foreground: #f4f1ea;
+  --sidebar: #0d1a38;
+  --sidebar-foreground: #f4f1ea;
+  --card: #13234a;
+  --card-foreground: #f4f1ea;
+  --popup: #182b57;
+  --popup-foreground: #f4f1ea;
+  --primary: #e0332c;
+  --primary-foreground: #ffffff;
+  --secondary: #1c3160;
+  --secondary-foreground: #f4f1ea;
+  --accent: #f2c230;
+  --accent-foreground: #10182b;
+  --muted: #1c3160;
+  --muted-foreground: #a7b0c4;
+  --success: #f2c230;
+  --success-foreground: #10182b;
   --error: #ff5d35;
-  --error-foreground: #000000;
+  --error-foreground: #10182b;
   --warning: #ff5d35;
-  --warning-foreground: #000000;
-  --info: #e6e6e6;
-  --info-foreground: #000000;
-  --info-hover: #ffffff;
-  --info-active: #cfcfcf;
-  --border: #333333;
+  --warning-foreground: #10182b;
+  --info: #3d7fd6;
+  --info-foreground: #ffffff;
+  --info-hover: #5590df;
+  --info-active: #2f6fc4;
+  --border: #24396a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.7);
-  --shadow-focus: 0 0 0 3px rgba(255, 0, 0, 0.55);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-focus: 0 0 0 3px rgba(61, 127, 214, 0.55);
 
-  --chart-color-5: #a6a6a6;
+  --chart-color-5: #a7b0c4;
 }
 
 /* Estrutura da tela: o conteúdo rola e o menu inferior fica parado embaixo. */
@@ -136,9 +146,18 @@ body {
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* Deixa a barra de status do celular (hora, notificações) sempre à vista. */
+  padding-top: var(--ct-safe-top);
+  box-sizing: border-box;
 }
 
-.ct-shell > :first-child {
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.ct-shell > :first-child:not(.ct-notice),
+.ct-shell > .ct-notice + * {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;

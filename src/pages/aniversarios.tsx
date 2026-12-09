@@ -7,6 +7,7 @@ import { BottomNav } from "../components/BottomNav";
 import { SideMenu } from "../components/SideMenu";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
 import { holidaysOf } from "../helpers/holidays";
+import { countries, useCountry } from "../helpers/country";
 import styles from "./aniversarios.module.css";
 
 const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -14,6 +15,7 @@ const label = (md: string) => `${Number(md.slice(3))} de ${months[Number(md.slic
 
 export default function AniversariosPage() {
   const b = useBirthdaysStore();
+  const { country } = useCountry();
   const [name, setName] = useState("");
   const [day, setDay] = useState("");
   const year = new Date().getFullYear();
@@ -70,7 +72,7 @@ export default function AniversariosPage() {
         </section>
 
         <section className={styles.card}>
-          <div className={styles.cardHead}>* Feriados de {year}</div>
+          <div className={styles.cardHead}>* Feriados de {year} · {countries.find((c) => c.value === country)?.label}</div>
           <ul className={styles.list}>
             {holidaysOf(year).map((h) => (
               <li key={h.date} className={styles.item}>

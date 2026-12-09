@@ -7,13 +7,28 @@ import React, {
   ReactNode,
 } from "react";
 
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
+
 export type ThemeMode = "light" | "dark" | "auto";
+
+// Ícones da barra de status do celular legíveis: claros no tema escuro, escuros no tema claro.
+export function syncSystemBars(): void {
+  if (!Capacitor.isNativePlatform()) return;
+  const dark = document.body.classList.contains("dark");
+  SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => undefined);
+}
+
+/** Tema que está valendo agora (o automático vira claro ou escuro conforme o celular). */
+export function isDarkNow(): boolean {
+  return document.body.classList.contains("dark");
+}
 
 // Event mechanism to sync standalone functions with React Context
 type ThemeChangeListener = (mode: ThemeMode) => void;
 const listeners = new Set<ThemeChangeListener>();
 
 function notifyThemeChange() {
+  syncSystemBars();
   const mode = getCurrentThemeMode();
   listeners.forEach((listener) => listener(mode));
 }
@@ -31,6 +46,7 @@ function updateTheme(darkPreferred: boolean): void {
   } else {
     document.body.classList.remove("dark");
   }
+  syncSystemBars();
 }
 
 let currentMediaQuery: MediaQueryList | null = null;

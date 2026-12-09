@@ -94,7 +94,7 @@ export default function HabitosPage() {
         {calc && (
           <section className={styles.card}>
             <div className={styles.cardHead}>
-              <span className={styles.iconText}><Grid3x3 size={18} /> Casa extra · Vida pessoal</span>
+              <span className={styles.iconText}><Grid3x3 size={18} /> Casa extra · Dia a dia</span>
               <span className={styles.count}>{calc.pct}%</span>
             </div>
             <div className={styles.bar}><div className={styles.barFill} style={{ width: `${calc.pct}%` }} /></div>
