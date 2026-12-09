@@ -9,7 +9,18 @@ import { useTasksStore } from "../helpers/useTasksStore";
 import { useGoalsStore } from "../helpers/useGoalsStore";
 import styles from "./categorias.module.css";
 
-const swatches = ["#ff0000", "#ff5d35", "#ccff00", "#808080", "#000000", "#e6e6e6"];
+// Cores do app primeiro, depois cores extras bem diferentes entre si.
+const swatches = [
+  "#ff0000", "#ff5d35", "#ccff00", "#000000", "#808080", "#e6e6e6",
+  "#ff7eb6", "#ffc93c", "#3ddc97", "#4dabf7", "#9b6bff", "#8d6e63",
+];
+
+const luminance = (hex: string) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return 0.5;
+  const n = parseInt(m[1], 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+};
 
 export default function CategoriasPage() {
   const t = useTasksStore();
@@ -26,6 +37,17 @@ export default function CategoriasPage() {
   const [moveTo, setMoveTo] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(swatches[0]);
+
+  // Avisos de contraste e de cor repetida (a cor vale para todas as tarefas da categoria na hora).
+  const colorWarning = (cat: string) => {
+    const color = t.colorOf(cat).toLowerCase();
+    const same = t.categories.filter((o) => o !== cat && t.colorOf(o).toLowerCase() === color);
+    if (same.length > 0) return `Mesma cor de ${same.join(", ")}: no calendário fica difícil separar.`;
+    const l = luminance(color);
+    if (l > 0.86) return "Cor bem clara: no tema claro os cartões ficam sutis.";
+    if (l < 0.12) return "Cor bem escura: no tema escuro os cartões ficam sutis.";
+    return null;
+  };
 
   const countOf = (cat: string) => t.tasks.filter((x) => x.category === cat).length;
   const nameTaken = (n: string, except: string | null) => t.categories.some((c) => c === n && c !== except);
@@ -112,7 +134,12 @@ export default function CategoriasPage() {
                       onClick={() => t.setCategoryColor(c, color)}
                     />
                   ))}
+                  <label className={styles.customColor} aria-label={`Escolher outra cor para ${c}`}>
+                    <input type="color" value={t.colorOf(c)} onChange={(e) => t.setCategoryColor(c, e.target.value)} />
+                    Outra
+                  </label>
                 </div>
+                {colorWarning(c) && <p className={styles.hint}>{colorWarning(c)}</p>}
                 <button type="button" className={styles.linkBtn} onClick={() => setLinking(linking === c ? null : c)}>
                   {linkedLabel(c) ? `Objetivo ligado: ${linkedLabel(c)}` : "Ligar a um objetivo (opcional)"}
                 </button>
@@ -191,11 +218,15 @@ export default function CategoriasPage() {
                 onClick={() => setNewColor(color)}
               />
             ))}
+            <label className={styles.customColor} aria-label="Escolher outra cor">
+              <input type="color" value={newColor} onChange={(e) => setNewColor(e.target.value)} />
+              Outra
+            </label>
           </div>
           <Button onClick={createNew}><Plus size={16} /> Criar categoria</Button>
         </section>
       </div>
-      <BottomNav />
+      <BottomNav active="categorias" />
     </>
   );
 }

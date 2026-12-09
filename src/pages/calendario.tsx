@@ -14,6 +14,7 @@ import { dateUtils } from "../helpers/dateUtils";
 import { googleCalendarLink, openExternal } from "../helpers/googleCalendarLink";
 import { holidayOn } from "../helpers/holidays";
 import { useBirthdaysStore } from "../helpers/useBirthdaysStore";
+import { useCategoryFilter } from "../helpers/useCategoryFilter";
 import styles from "./calendario.module.css";
 
 const weekdays = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -29,7 +30,7 @@ export default function CalendarioPage() {
   const [params, setParams] = useSearchParams();
   const b = useBirthdaysStore();
   const birthdaysOn = (iso: string) => b.birthdays.filter((x) => x.date === iso.slice(5));
-  const [filter, setFilter] = useState<string | null>(null);
+  const { filter, setFilter } = useCategoryFilter(t.categories);
   const colorOf = t.colorOf;
   const cells = useMemo(() => dateUtils.monthMatrix(year, month), [year, month]);
   const today = dateUtils.today();

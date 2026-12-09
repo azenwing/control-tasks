@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   CalendarPlus,
+  CheckCircle2,
   Clock,
   Heart,
   Lock,
@@ -112,6 +113,7 @@ export default function TarefaPage() {
   const [repeat, setRepeat] = useState<Repeat | null>(editing?.repeat ?? null);
   const [mood, setMood] = useState<Mood>(editing?.mood ?? null);
   const [fixed, setFixed] = useState(!!editing?.fixed);
+  const [done, setDone] = useState(!!editing?.done);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const goalOptions = g.goals.map((goal) => {
@@ -147,8 +149,11 @@ export default function TarefaPage() {
       presencial,
       floating,
     };
-    if (editing) t.updateTask(editing.id, data);
-    else t.addTask(data);
+    if (editing) {
+      t.updateTask(editing.id, data);
+      // Concluir pelo toggleTask mantém a regra das tarefas que se repetem (gera a próxima).
+      if (done !== editing.done) t.toggleTask(editing.id);
+    } else t.addTask(data);
     close(floating ? dateUtils.today() : date);
   };
 
@@ -178,6 +183,10 @@ export default function TarefaPage() {
             <EmojiPicker value={emoji} onChange={setEmoji} />
             <span className={styles.catDot} style={{ background: t.colorOf(category) }} />
           </div>
+
+          {editing && (
+            <Row icon={<CheckCircle2 size={20} />} label="Concluída" right={<Toggle on={done} onChange={setDone} label="Concluída" />} />
+          )}
 
           <Row icon={<Shuffle size={20} />} label="Sem dia definido" right={<Toggle on={floating} onChange={setFloating} label="Sem dia definido" />}>
             {floating && (

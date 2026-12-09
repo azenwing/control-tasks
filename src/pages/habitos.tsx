@@ -215,7 +215,7 @@ export default function HabitosPage() {
           )}
         </section>
       </div>
-      <BottomNav />
+      <BottomNav active="habitos" />
     </>
   );
 }

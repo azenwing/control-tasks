@@ -3,6 +3,12 @@
 ## 0.1.9 (ainda não publicada)
 - Criar e editar evento abre uma tela cheia própria (no estilo da agenda do celular), com barra Cancelar | Salvar; tocar na tarefa do calendário também abre a edição.
 - O + do widget abre direto a tela de novo evento.
+- Nova tela inicial: mês em semanas com os cartões das tarefas de cada dia (emoji, título, horário; feitas ficam riscadas), carga de horas por dia e hoje em destaque.
+- Barra superior: menu, bateria do dia no centro, atalhos para horas úteis e bingos; cartão-resumo do dia ("Dia tranquilo", "Dia carregado"...) com Editar bateria, Remanejar e Desfazer.
+- Filtro só por categoria, mantido ao trocar de tela ou de mês, com aviso de filtro ativo; o + já cria na categoria filtrada.
+- Categorias: 12 cores prontas, cor livre e avisos de cor repetida ou com pouco contraste.
+- Menu inferior em cápsula com o + no centro: Início, Dia, Hábitos e Categorias; não cobre o conteúdo.
+- Editar evento: opção "Concluída".
 
 ## 0.1.8
 - Widget redesenhado para ficar igual à referência: grade compacta com 6 semanas reservadas, respiro abaixo dos dias da semana, quadrado de hoje menor, asterisco do feriado sem empurrar o número, botão + azul.
