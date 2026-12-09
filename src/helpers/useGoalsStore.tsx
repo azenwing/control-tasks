@@ -116,13 +116,27 @@ export function yearsAvailable(s: State, now = new Date()): number[] {
   return options.filter((year) => !s.periods.some((p) => p.year === year));
 }
 
+/** Bingo de um ano que já terminou: fica só para consulta (não dá para editar nem ligar eventos novos). */
+export function isClosed(p: Period | undefined | null, now = new Date()): boolean {
+  return !!p && typeof p.year === "number" && p.year < now.getFullYear();
+}
+
+/** Objetivo que ainda aceita eventos novos (o bingo dele não terminou). */
+export function goalOpen(s: State, goalId: string | null | undefined): boolean {
+  const g = s.goals.find((x) => x.id === goalId);
+  if (!g) return false;
+  return !isClosed(s.periods.find((p) => p.id === g.periodId));
+}
+
 /** Casa "Dia a dia" que recebe uma tarefa sem objetivo: a do bingo do ano da tarefa; sem bingo nesse ano, a do ano atual. */
 export function dailyGoalFor(s: State, dateIso: string): string | null {
   const vidaOf = (year: number) => {
     const p = s.periods.find((x) => x.year === year);
     return p ? s.goals.find((g) => g.periodId === p.id && g.kind === "vida")?.id ?? null : null;
   };
-  return vidaOf(Number(dateIso.slice(0, 4))) ?? vidaOf(new Date().getFullYear());
+  // Ano que já terminou não recebe mais eventos: vai para o bingo do ano atual.
+  const thisYear = new Date().getFullYear();
+  return vidaOf(Math.max(Number(dateIso.slice(0, 4)), thisYear)) ?? vidaOf(thisYear);
 }
 
 const nextLevel: Record<Level, Level | null> = { metona: "meta", meta: "metinha", metinha: null };
@@ -199,5 +213,6 @@ export function useGoalsStore() {
     ...actions,
     yearsAvailable: () => yearsAvailable(s),
     dailyGoalFor: (dateIso: string) => dailyGoalFor(s, dateIso),
+    goalOpen: (goalId: string | null | undefined) => goalOpen(s, goalId),
   };
 }

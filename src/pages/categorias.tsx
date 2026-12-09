@@ -26,7 +26,7 @@ export default function CategoriasPage() {
   const t = useTasksStore();
   const g = useGoalsStore();
   const [linking, setLinking] = useState<string | null>(null);
-  const goalOptions = g.goals.map((goal) => {
+  const goalOptions = g.goals.filter((x) => g.goalOpen(x.id)).map((goal) => {
     const period = g.periods.find((p) => p.id === goal.periodId);
     return { id: goal.id, label: `${goal.emoji ? goal.emoji + " " : ""}${goal.title}${period ? " · " + period.name : ""}` };
   });

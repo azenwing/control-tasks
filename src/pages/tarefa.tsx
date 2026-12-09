@@ -96,7 +96,7 @@ export default function TarefaPage() {
   })();
   const linkedGoal = (c: string) => {
     const id = t.categoryGoals[c];
-    return id && g.goals.some((x) => x.id === id) ? id : null;
+    return id && g.goalOpen(id) ? id : null;
   };
 
   const [title, setTitle] = useState(editing?.title ?? "");
@@ -120,7 +120,9 @@ export default function TarefaPage() {
   // Objetivos do bingo do ano da tarefa aparecem primeiro.
   const eventYear = Number((floating ? dateUtils.today() : date).slice(0, 4));
   const yearOf = (periodId: string) => g.periods.find((p) => p.id === periodId)?.year ?? 0;
-  const goalOptions = [...g.goals]
+  // Bingos de anos que já terminaram não recebem eventos novos (só o objetivo que a tarefa já tinha continua aparecendo).
+  const goalOptions = g.goals
+    .filter((x) => g.goalOpen(x.id) || (editing && editing.goalId === x.id))
     .sort((a, b) => Number(yearOf(b.periodId) === eventYear) - Number(yearOf(a.periodId) === eventYear))
     .map((goal) => {
       const period = g.periods.find((p) => p.id === goal.periodId);

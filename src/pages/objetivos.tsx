@@ -12,7 +12,7 @@ import { useGoalsStore } from "../helpers/useGoalsStore";
 import { useHabitsStore } from "../helpers/useHabitsStore";
 import { vidaPersonal } from "../helpers/vidaPersonal";
 import { dateUtils } from "../helpers/dateUtils";
-import { DAILY_GOAL_NAME } from "../helpers/useGoalsStore";
+import { DAILY_GOAL_NAME, isClosed } from "../helpers/useGoalsStore";
 import type { BingoSize, Item, Level, Period, PeriodKind } from "../helpers/useGoalsStore";
 import styles from "./objetivos.module.css";
 
@@ -74,6 +74,8 @@ export default function ObjetivosPage() {
   const everyGoal = vida ? [...goals, vida] : goals;
   const selected = everyGoal.find((g) => g.id === selectedId) ?? goals[0] ?? vida ?? null;
   const isVida = selected?.kind === "vida";
+  // Ano que já terminou: bingo só para consulta.
+  const closed = isClosed(period);
 
   // Apagar sempre pede confirmação.
   const deleteBingo = async (p: Period) => {
@@ -138,7 +140,8 @@ export default function ObjetivosPage() {
                 type="button"
                 aria-label="Concluir"
                 className={`${styles.check} ${it.done ? styles.checkDone : ""}`}
-                onClick={() => s.toggleItem(it.id)}
+                onClick={() => !closed && s.toggleItem(it.id)}
+                disabled={closed}
               >
                 {it.done && <Check size={14} />}
               </button>
@@ -155,16 +158,20 @@ export default function ObjetivosPage() {
                   </>
                 )}
               </div>
-              <button type="button" aria-label="Editar" className={styles.iconBtn} onClick={() => { setEditingItem(it.id); setItemTitle(it.title); }}>
-                <Pencil size={15} />
-              </button>
-              <button type="button" aria-label="Excluir" className={styles.iconBtn} onClick={() => deleteItem(it)}>
-                <Trash2 size={15} />
-              </button>
+              {!closed && (
+                <>
+                  <button type="button" aria-label="Editar" className={styles.iconBtn} onClick={() => { setEditingItem(it.id); setItemTitle(it.title); }}>
+                    <Pencil size={15} />
+                  </button>
+                  <button type="button" aria-label="Excluir" className={styles.iconBtn} onClick={() => deleteItem(it)}>
+                    <Trash2 size={15} />
+                  </button>
+                </>
+              )}
             </div>
             <div className={styles.children}>
               {it.level !== "metinha" && renderBranch(goalId, it.id)}
-              {it.level !== "metinha" && renderAddRow(goalId, it, childLabel[it.level])}
+              {it.level !== "metinha" && !closed && renderAddRow(goalId, it, childLabel[it.level])}
             </div>
           </li>
         ))}
@@ -248,13 +255,17 @@ export default function ObjetivosPage() {
                 <span>Bingo {period.name}</span>
                 <span className={styles.count}>{completeCount}/{slots}</span>
               </div>
-              <div className={styles.row}>
-                {sizes.map((n) => (
-                  <button key={n} type="button" className={`${styles.pill} ${size === n ? styles.pillActive : ""}`} onClick={() => s.setBingoSize(period.id, n)}>
-                    {n}×{n}
-                  </button>
-                ))}
-              </div>
+              {closed ? (
+                <p className={styles.hint}>🔒 O ano de {period.name} terminou: este bingo fica só para consulta.</p>
+              ) : (
+                <div className={styles.row}>
+                  {sizes.map((n) => (
+                    <button key={n} type="button" className={`${styles.pill} ${size === n ? styles.pillActive : ""}`} onClick={() => s.setBingoSize(period.id, n)}>
+                      {n}×{n}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
                 {Array.from({ length: total }).map((_, idx) => {
                   if (idx === center) {
@@ -273,7 +284,7 @@ export default function ObjetivosPage() {
                   const g = shown[idx < center ? idx : idx - 1];
                   if (!g) {
                     return (
-                      <button key={idx} type="button" className={styles.cellEmpty} onClick={() => setAddingGoal(true)} aria-label="Novo objetivo">
+                      <button key={idx} type="button" className={styles.cellEmpty} onClick={() => !closed && setAddingGoal(true)} disabled={closed} aria-label="Novo objetivo">
                         <Plus size={16} />
                       </button>
                     );
@@ -320,7 +331,7 @@ export default function ObjetivosPage() {
                   </Button>
                 </div>
               )}
-              {goals.length < slots && !showTpl && (
+              {goals.length < slots && !showTpl && !closed && (
                 <Button variant="outline" onClick={() => { setShowTpl(true); setAddingGoal(false); }}>
                   <Sparkles size={16} /> Escolher objetivo pronto
                 </Button>
@@ -338,15 +349,15 @@ export default function ObjetivosPage() {
               <section className={styles.card}>
                 <div className={styles.cardHead}>
                   <span>{selected.emoji ? `${selected.emoji} ` : ""}{selected.title}</span>
-                  <button
+                  {!closed && <button
                     type="button"
                     aria-label="Editar objetivo"
                     className={styles.iconBtn}
                     onClick={() => { setEditingGoal((v) => !v); setEditTitle(selected.title); setEditEmoji(selected.emoji ?? null); }}
                   >
                     <Pencil size={16} />
-                  </button>
-                  {!isVida && (
+                  </button>}
+                  {!isVida && !closed && (
                     <button type="button" aria-label="Excluir objetivo" className={styles.iconBtn} onClick={() => deleteGoal(selected.id, selected.title)}>
                       <Trash2 size={16} />
                     </button>
@@ -380,7 +391,7 @@ export default function ObjetivosPage() {
                   </p>
                 )}
                 {renderBranch(selected.id, null)}
-                {renderAddRow(selected.id, null, isVida ? "Nova tarefa avulsa" : "Nova metona do mês")}
+                {!closed && renderAddRow(selected.id, null, isVida ? "Nova tarefa avulsa" : "Nova metona do mês")}
               </section>
             )}
           </>

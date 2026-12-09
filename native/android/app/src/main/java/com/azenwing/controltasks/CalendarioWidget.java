@@ -22,7 +22,7 @@ import org.json.JSONObject;
  * - feriado: asterisco pequeno ao lado do número
  * - aniversário: chapeuzinho em cima do número
  * - à direita: data de hoje, botão "+" e os eventos do dia com a cor da categoria
- * O tema (escuro, claro ou igual ao celular) é escolhido no app, em Tema.
+ * O tema acompanha o tema do app (claro, escuro ou igual ao celular).
  */
 public class CalendarioWidget extends AppWidgetProvider {
     private static final int CELLS = 42;
@@ -148,6 +148,10 @@ public class CalendarioWidget extends AppWidgetProvider {
         int offset = first.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY;
         int days = now.getActualMaximum(Calendar.DAY_OF_MONTH);
         int today = now.get(Calendar.DAY_OF_MONTH);
+
+        // Só as semanas que o mês usa (4 a 6): as linhas que sobram somem e o calendário ocupa a altura toda.
+        int rows = (offset + days + 6) / 7;
+        for (int r = 0; r < 6; r++) v.setViewVisibility(id(ctx, "ct_row" + r), r < rows ? View.VISIBLE : View.GONE);
 
         for (int i = 0; i < CELLS; i++) {
             int n = id(ctx, "ct_n" + i);

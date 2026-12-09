@@ -8,6 +8,7 @@ import { dateUtils } from "../helpers/dateUtils";
 import { updateIosWidget } from "../helpers/iosWidgetData";
 import { useThemeMode } from "../helpers/themeMode";
 import { useCountry } from "../helpers/country";
+import { listenReminderTaps, scheduleYearEndReminders } from "../helpers/yearEndReminders";
 
 const Launch = registerPlugin<{ takeRoute(): Promise<{ route?: string | null }> }>("FlootWidgets");
 
@@ -28,6 +29,12 @@ export function WidgetSync() {
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Lembretes da Figa nos 5 dias antes da virada do ano (só no celular); tocar abre os Bingos.
+  useEffect(() => {
+    scheduleYearEndReminders();
+    return listenReminderTaps((route) => navigate(route));
+  }, [navigate]);
 
   // Toque em um dia ou no "+" do widget: o app abre direto no calendário.
   useEffect(() => {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13
+- Widget: o calendário ocupa mais altura, sem o espaço vazio embaixo, e os números dos dias ficaram maiores. Semanas que não existem no mês somem.
+- Quando o ano termina, o bingo dele fica só para consulta: não dá para marcar, editar ou acrescentar objetivos, e eventos novos não podem mais ser ligados a ele.
+- Lembretes da Figa: nos 5 dias antes da virada do ano (27 a 31/12, às 10h no horário do celular), uma notificação por dia pedindo para atualizar o bingo e os eventos do ano. Tocar na notificação abre os Bingos. O app pede permissão de notificação na primeira vez.
+
 ## 0.1.12
 - Ao abrir o app pela primeira vez no dia: primeiro um pop-up para escolher a bateria de hoje; depois, se houver, um pop-up com os eventos de dias anteriores que não foram feitos. "Remanejar eventos" leva todos para os próximos dias com espaço (pelas horas úteis da categoria, mantendo o horário). "Cancelar eventos" deixa marcar os que foram cancelados (eles saem da agenda) antes de remanejar o resto.
 - Widget novo "Calendário e eventos do mês": igual ao do calendário, mas à direita tem a lista do mês inteiro para rolar, com eventos, aniversários (🎂) e feriados (🎉), cada um com emoji no começo. Tocar num item abre o dia dele.
