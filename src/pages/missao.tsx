@@ -21,7 +21,7 @@ const sections: { title: string; text: string }[] = [
   },
   {
     title: "Você faz parte disso",
-    text: "Essa é só a primeira de várias ideias que queremos tirar do papel. Cada assinatura ajuda a manter o app de pé e a fazer esses planos acontecerem. Obrigada por estar com a gente. 💚",
+    text: "Essa é só a primeira de várias ideias que queremos tirar do papel. Cada assinatura ajuda a manter o app de pé e a fazer esses planos acontecerem. Agradecemos por estar com a gente. 💚",
   },
 ];
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.14 (ainda não publicada)
+- Textos do app em linguagem neutra: a tela Nossa missão agora diz "Agradecemos por estar com a gente".
+
 ## 0.1.13
 - Widget: o calendário ocupa mais altura, sem o espaço vazio embaixo, e os números dos dias ficaram maiores. Semanas que não existem no mês somem.
 - Quando o ano termina, o bingo dele fica só para consulta: não dá para marcar, editar ou acrescentar objetivos, e eventos novos não podem mais ser ligados a ele.
